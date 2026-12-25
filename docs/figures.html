@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Airgap figures</title>
+<!-- Source of the pictures in docs/. Each <figure> becomes docs/<id>.webp: python docs/figures.py -->
+<style>
+@font-face { font-family: FD; font-weight: 400; src: url(../frontend/node_modules/@fontsource/funnel-display/files/funnel-display-latin-400-normal.woff2); }
+@font-face { font-family: FD; font-weight: 500; src: url(../frontend/node_modules/@fontsource/funnel-display/files/funnel-display-latin-500-normal.woff2); }
+@font-face { font-family: FS; font-weight: 400; src: url(../frontend/node_modules/@fontsource/funnel-sans/files/funnel-sans-latin-400-normal.woff2); }
+@font-face { font-family: FS; font-weight: 600; src: url(../frontend/node_modules/@fontsource/funnel-sans/files/funnel-sans-latin-600-normal.woff2); }
+* { box-sizing: border-box; margin: 0; }
+:root { --paper: #fbfaf6; --light: #fffefc; --ink: #0d2233; --ink-2: #33475a; --muted: #5a6b78; --rule: #d8dee1; --accent: #00699b; --soft: #dcebf2; --alarm: #b3261e; --alarm-soft: #fbe9e6; --warn: #7a4b00; --warn-soft: #faeed8; }
+body { background: #888; font: 400 17px/1.4 FS; color: var(--ink); }
+figure { position: relative; width: 1280px; background: var(--paper); overflow: hidden; margin-bottom: 20px; }
+h2 { font: 500 38px/1.1 FD; letter-spacing: -.03em; position: absolute; left: 56px; top: 46px; }
+h2 + p { position: absolute; left: 56px; top: 98px; color: var(--muted); font-size: 19px; }
+svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; font-family: FS; }
+svg text { fill: var(--ink); } .b { font-weight: 600; } .m { fill: var(--muted) !important; } .w { fill: var(--paper) !important; } .r { fill: var(--alarm) !important; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+#cover { height: 560px; background: var(--ink); color: var(--paper); }
+#cover h1 { position: absolute; left: 72px; top: 150px; font: 400 156px/1 FD; letter-spacing: -.05em; }
+#cover p { position: absolute; left: 82px; top: 334px; width: 560px; font: 400 31px/1.3 FD; letter-spacing: -.015em; color: #c3d2dc; }
+#architecture { height: 690px; } #check { height: 560px; } #sandbox { height: 610px; } #audit { height: 470px; } #thickness { height: 640px; }
+</style></head><body>
+<figure id="cover"><svg viewBox="0 0 1280 560"><g transform="translate(610 -112) scale(12.2)" fill="#fbfaf6"><path d="M24 4H40L50.5 32H13.5Z"/><path d="M10.9 39H24.4L16.5 60H3ZM53.1 39H39.6L47.5 60H61Z"/></g></svg>
+  <h1>Airgap</h1><p>AI for confidential engineering work,<br>on a server you own.</p></figure>
+<figure id="architecture"><h2>Everything happens inside one wall</h2><svg viewBox="0 0 1280 690"></svg></figure>
+<figure id="check"><h2>The model copies. Code compares.</h2><p>One reading from the demo report, followed from the scan to the finding.</p><svg viewBox="0 0 1280 560"></svg></figure>
+<figure id="sandbox"><h2>Agent code runs in a sealed box</h2><svg viewBox="0 0 1280 610"></svg></figure>
+<figure id="audit"><h2>Change one entry and the chain breaks</h2><p>Each entry is signed together with the signature before it.</p><svg viewBox="0 0 1280 470"></svg></figure>
+<figure id="thickness"><h2>One wall is already below its limit</h2><p>PV-104 wall thickness at eight points, from November 2022 to November 2026, in mm. Demo data.</p><svg viewBox="0 0 1280 640"></svg></figure>
+<script>
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const T = (x, y, s, size = 18, cls = "", anchor = "start") => `<text x="${x}" y="${y}" font-size="${size}" class="${cls}" text-anchor="${anchor}">${esc(s)}</text>`;
+const R = (x, y, w, h, fill = "var(--light)", stroke = "var(--rule)", r = 14, sw = 1.5) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const L = (d, stroke = "var(--accent)", w = 2.5, extra = "") => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const A = (x1, y, x2) => L(`M${x1} ${y}H${x2 - 3}M${x2 - 11} ${y - 7}L${x2 - 3} ${y}L${x2 - 11} ${y + 7}`);
+const D = (x, y1, y2) => L(`M${x} ${y1}V${y2 - 3}M${x - 7} ${y2 - 11}L${x} ${y2 - 3}L${x + 7} ${y2 - 11}`);
+const X = (x, y, s = 9) => L(`M${x - s} ${y - s}L${x + s} ${y + s}M${x + s} ${y - s}L${x - s} ${y + s}`, "var(--alarm)", 4);
+const box = (x, y, w, h, title, sub, fill, light) => R(x, y, w, h, fill ?? "var(--light)", fill ? "none" : "var(--rule)") + T(x + w / 2, y + h / 2 + (sub ? -4 : 6), title, 19, "b " + (light ? "w" : ""), "middle") + (sub ? T(x + w / 2, y + h / 2 + 20, sub, 15.5, light ? "w" : "m", "middle") : "");
+const put = (id, html) => { document.querySelector(`#${id} svg`).innerHTML = html; };
+
+// 1. Architecture
+{
+  const tools = [["Read", "scans and drawings"], ["Search", "your SOPs"], ["Compare", "readings with limits"], ["Run", "code in a sandbox"], ["Write", "Office files"]];
+  let s = R(56, 122, 1010, 520, "var(--light)", "var(--ink)", 26, 4);
+  s += box(88, 262, 170, 88, "Your request", "text and files") + A(258, 306, 300);
+  s += box(300, 262, 170, 88, "Router", "picks a model", "var(--soft)") + A(470, 306, 512);
+  s += box(512, 246, 290, 120, "Agent", "plans, acts, checks, corrects", "var(--ink)", true) + A(802, 306, 844);
+  s += box(844, 262, 190, 88, "Checked files", "Word, Excel, slides", "var(--soft)");
+  s += box(300, 154, 170, 62, "Open models", "", "var(--soft)") + L("M385 216V262");
+  s += L("M657 366V402M178 402H944" + tools.map((_, i) => `M${178 + i * 191.5} 402V430`).join(""));
+  tools.forEach(([a, b], i) => { s += box(88 + i * 191.5, 430, 180, 80, a, b); });
+  s += R(88, 548, 946, 62, "var(--paper)", "var(--rule)") + T(112, 586, "Audit log", 19, "b") + T(212, 586, "records every step", 17, "m");
+  for (let i = 0; i < 12; i++) s += `<rect x="${500 + i * 43}" y="570" width="28" height="18" rx="9" fill="none" stroke="var(--accent)" stroke-width="2.5"/>` + (i < 11 ? L(`M${524 + i * 43} 579H${547 + i * 43}`) : "");
+  s += L("M1078 306H1106", "var(--alarm)", 3) + X(1126, 306, 12) + T(1152, 313, "Internet", 21, "m");
+  put("architecture", s);
+}
+// 2. One reading, step by step
+{
+  const w = 270, xs = [56, 355, 654, 953], y = 206, h = 286;
+  let s = T(56, 180, "Scan", 18, "b m") + T(355, 180, "Model", 18, "b m") + T(654, 180, "Code", 18, "b m");
+  xs.forEach((x, i) => { s += R(x, y, w, h, i > 1 ? "var(--ink)" : i ? "var(--soft)" : "var(--light)", i ? "none" : "var(--rule)", 18); if (i) s += L(`M${x - 23} ${y + h / 2 - 8}L${x - 14} ${y + h / 2}L${x - 23} ${y + h / 2 + 8}`, "var(--accent)", 3); });
+  s += T(80, 246, "Read the table", 21, "b");
+  [["CML-05", "12.3"], ["CML-06", "11.4"], ["CML-07", "10.4"], ["CML-08", "12.2"]].forEach(([a, b], i) => { const Y = 294 + i * 48; if (i === 2) s += R(70, Y - 28, w - 28, 42, "var(--soft)", "none", 8); s += T(84, Y, a, 19) + T(302, Y, b, 19, "b", "end"); });
+  s += T(379, 246, "Say what is what", 21, "b") + T(379, 292, "This column holds the", 18) + T(379, 316, "2026 thickness.", 18) + T(379, 364, "Clause 3.1: a reading", 18) + T(379, 388, "below t-min is critical.", 18) + T(379, 462, "It never does the maths.", 17, "m");
+  s += T(678, 246, "Check the sources", 21, "b w");
+  ["10.4 is in the report", "10.8 is in the report", "Clause 3.1 exists"].forEach((t, i) => { const Y = 294 + i * 44; s += L(`M680 ${Y - 6}l6 6l11 -13`, "#7cc4dc", 3) + T(710, Y, t, 18, "w"); });
+  s += `<text x="678" y="462" font-size="17" style="fill:#a9bccb">If not, it is refused.</text>`;
+  s += T(977, 246, "Compare", 21, "b w") + `<text x="977" y="330" font-size="46" style="fill:var(--paper);font-family:FD;letter-spacing:-.03em">10.4 &lt; 10.8</text>` + `<rect x="977" y="360" width="104" height="38" rx="19" fill="#ffb4a8"/><text x="1029" y="386" font-size="18" class="b" text-anchor="middle">Critical</text>` + T(977, 436, "Repair before restart.", 18, "w") + `<text x="977" y="462" font-size="17" style="fill:#a9bccb">SOP-MNT-014, clause 3.1</text>`;
+  put("check", s);
+}
+// 3. Sandbox
+{
+  const rings = [["Its own network, with nothing connected", "var(--light)"], ["Project read-only, keys hidden", "#eef4f6"], ["No system privileges", "#dcebf2"], ["Time and memory limits", "#c2dce8"]];
+  let s = "";
+  rings.forEach(([t, f], i) => { const p = i * 46; s += R(56 + p, 128 + p, 720 - 2 * p, 426 - p * 1.62, f, i ? "none" : "var(--ink)", 26 - i * 3, i ? 0 : 4) + T(80 + p, 160 + p, t, 18, "b"); });
+  s += R(240, 312, 352, 130, "var(--ink)", "none", 12) + `<text x="416" y="383" font-size="18" class="mono w" text-anchor="middle">the agent's Python script</text>`;
+  s += T(872, 190, "The built-in test really tries to get out", 20, "b");
+  [["TCP", "1.1.1.1:443"], ["HTTPS", "example.com"], ["UDP", "8.8.8.8:53"]].forEach(([a, b], i) => { const Y = 256 + i * 82; s += L(`M790 ${Y}H822`, "var(--alarm)", 3) + X(842, Y, 10) + T(872, Y + 7, a, 21, "b") + T(956, Y + 7, b, 21, "m") + T(1224, Y + 7, "Blocked", 18, "b r", "end") + (i < 2 ? L(`M872 ${Y + 41}H1224`, "var(--rule)", 1.5) : ""); });
+  s += T(872, 512, "The top bar turns green only after", 18, "m") + T(872, 537, "every attempt has failed.", 18, "m");
+  put("sandbox", s);
+}
+// 4. Audit chain. Signatures shortened and made up.
+{
+  let s = ""; const E = [["41", "Read report", "9f3c…", "51be…"], ["42", "Compared 26 readings", "51be…", "c07a…"], ["43", "Wrote approval note", "c07a…", "2d94…"]];
+  E.forEach(([n, t, prev, sig], i) => {
+    const x = 56 + i * 408, bad = i === 1;
+    s += R(x, 176, 352, 226, bad ? "var(--alarm-soft)" : "var(--light)", bad ? "var(--alarm)" : "var(--rule)", 18, bad ? 2.5 : 1.5) + T(x + 24, 214, `Entry ${n}`, 17, "m");
+    s += T(x + 24, 250, bad ? "Compared 25 readings" : t, 23, "b") + (bad ? T(x + 328, 214, "Edited later", 17, "b r", "end") : "");
+    s += L(`M${x + 24} 280H${x + 328}`, bad ? "#e9b9b3" : "var(--rule)", 1.5) + T(x + 24, 318, "Signature before", 17, "m") + `<text x="${x + 328}" y="318" font-size="18" class="mono" text-anchor="end">${prev}</text>`;
+    s += T(x + 24, 360, "Signature", 17, "m") + (bad ? `<text x="${x + 328}" y="360" font-size="18" class="mono r b" text-anchor="end">c07a… is wrong</text>` : `<text x="${x + 328}" y="360" font-size="18" class="mono" text-anchor="end">${sig}</text>`);
+    if (i < 2) s += i ? X(x + 380, 289, 10) : L(`M${x + 360} 289H${x + 400}`, "var(--accent)", 4);
+  });
+  put("audit", s);
+}
+// 5. Wall thickness, from scripts/seed_demo_data.py
+{
+  const rows = [["CML-01", "Top head", 14.9, 14.5], ["CML-02", "Top head", 14.8, 14.4], ["CML-03", "Shell, course 1", 13.4, 12.6], ["CML-04", "Shell, course 1", 13.6, 12.9], ["CML-05", "Shell, course 2", 13.1, 12.3], ["CML-06", "Shell, course 2", 12.6, 11.4], ["CML-07", "Bottom shell", 12.1, 10.4], ["CML-08", "Bottom head", 13.0, 12.2]];
+  const X0 = 330, X1 = 1040, at = (v) => X0 + ((v - 10) / 5) * (X1 - X0), y0 = 196, dy = 46, end = y0 + 7 * dy + 28;
+  let s = `<rect x="${X0}" y="${y0 - 28}" width="${at(10.8) - X0}" height="${end - y0 + 28}" fill="var(--alarm-soft)"/>`;
+  for (let v = 10; v <= 15; v++) s += L(`M${at(v)} ${y0 - 28}V${end}`, "var(--rule)", 1) + T(at(v), end + 28, v, 16, "m", "middle");
+  s += L(`M${at(10.8)} ${y0 - 28}V${end}`, "var(--alarm)", 2.5) + T(at(10.8), end + 54, "Minimum 10.8", 17, "b r", "middle");
+  rows.forEach(([id, where, a, b], i) => {
+    const y = y0 + i * dy, c = b < 10.8 ? "var(--alarm)" : b < 11.8 ? "#a56400" : "var(--accent)";
+    s += T(56, y + 6, id, 18, "b") + T(140, y + 6, where, 17, "m") + L(`M${at(a)} ${y}H${at(b)}`, c, 3) + `<circle cx="${at(a)}" cy="${y}" r="6" fill="var(--paper)" stroke="${c}" stroke-width="2.5"/><circle cx="${at(b)}" cy="${y}" r="8" fill="${c}"/>`;
+    if (b < 11.8) s += T(1080, y + 6, b < 10.8 ? "10.4, critical" : "11.4, major", 18, b < 10.8 ? "b r" : "b");
+  });
+  s += T(at(14.9) + 16, y0 + 6, "2022", 16, "m") + T(at(14.5) - 16, y0 + 6, "2026", 16, "m", "end");
+  put("thickness", s);
+}
+</script></body></html>

@@ -1,4 +1,4 @@
-"""Photograph the running app for the film. Every picture is the real interface showing real runs.
+"""Photograph the running app for the film and the README. Every picture is the real interface showing real runs.
 
 Usage: python video/capture.py [http://127.0.0.1:8000]    Needs: playwright + chromium, and finished demo runs.
 """
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import fitz
-from playwright.sync_api import Locator, Page, sync_playwright
+from playwright.sync_api import Browser, Locator, Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "video" / "shots"
@@ -45,6 +45,26 @@ def full_view(page: Page, file: str, name: str) -> None:
     page.wait_for_timeout(900)
     shot(page.locator("dialog[open] .bg-light"), name)
     page.get_by_role("button", name="Close").click()
+
+
+def windows(browser: Browser) -> None:
+    """Whole windows for the README, top bar included: the start screen, a finished run, and that run on a phone."""
+    for name, width, height, phone in (("window", 1440, 900, False), ("phone", 390, 844, True)):
+        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
+        page.goto(BASE)
+        page.get_by_role("button", name=NOTE).last.wait_for()
+        page.wait_for_timeout(1200)
+        page.screenshot(path=OUT / f"{name}-start.png")
+        if phone:
+            page.get_by_role("button", name="Open files and runs").click()
+        open_run(page, NOTE)
+        page.screenshot(path=OUT / f"{name}-run.png")
+        page.locator("article table.data").first.scroll_into_view_if_needed()
+        page.wait_for_timeout(400)
+        page.screenshot(path=OUT / f"{name}-limits.png")
+        wide = page.evaluate("document.documentElement.scrollWidth")
+        assert wide <= width, f"{name}: the page is {wide} px wide in a {width} px window"
+        page.close()
 
 
 def main() -> None:
@@ -90,6 +110,7 @@ def main() -> None:
         page.wait_for_timeout(500)
         table = page.locator("dialog[open] table.data").first
         shot(table, "egress", table.locator("tr"))
+        windows(browser)  # last, so the top bar shows the passed air-gap test
         browser.close()
     (OUT / "shots.json").write_text(json.dumps(made))
     print(json.dumps({k: [round(v["w"]), round(v["h"]), len(v["rows"])] for k, v in made.items() if not k.startswith("type") or k == "type00"}))
