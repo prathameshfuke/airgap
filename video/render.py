@@ -1,54 +1,83 @@
 """Render film.html frame by frame. Usage: python video/render.py [--stills]    Writes video/sovereign-workbench.mp4"""
 import functools
 import http.server
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
-import imageio_ffmpeg
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-FPS = 30
+WORK = ROOT / "video"
+FPS, WORKERS = 30, 3  # every frame depends only on its time, so browsers can share the work. Each needs about 0.5 GB
+STILLS = (1.2, 3.4, 5, 7.9, 10, 13.2, 15.6, 17, 19.5, 22, 24.6, 26, 28, 31.5, 34.5, 35.9, 36.5, 38.5)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *_: object) -> None: ...
 
 
-def main() -> None:
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # the page asks for all its pictures at once, and the default of 5 drops some
+
+
+@contextmanager
+def film():
+    """The loaded film page, served from this machine."""
+    server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    ffmpeg, work = imageio_ffmpeg.get_ffmpeg_exe(), ROOT / "video"
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        try:
+            browser = p.chromium.launch()
+        except Exception:  # no bundled Chromium, so use the installed Chrome
+            browser = p.chromium.launch(channel="chrome")
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
-        page.on("pageerror", lambda e: sys.exit(f"film.html: {e}"))
+        errors: list[str] = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(f"http://127.0.0.1:{server.server_port}/video/film.html")
         page.evaluate("window.ready")
-        seconds = page.evaluate("window.DURATION")
-        if "--stills" in sys.argv:
-            (work / "stills").mkdir(exist_ok=True)
-            for t in (1.2, 3.4, 5, 7.9, 10, 13.2, 16, 19.5, 22, 24.6, 28, 31.5, 34.5, 38):
-                page.evaluate("t => window.render(t)", t)
-                page.screenshot(path=work / "stills" / f"{t:05.2f}.jpg", type="jpeg", quality=80)
-            subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-pattern_type", "glob", "-i", str(work / "stills" / "*.jpg"), "-vf", "scale=640:-1,tile=3x5:padding=8", "-frames:v", "1", str(work / "contact.jpg")], check=True)
-            return
-        subprocess.run([sys.executable, work / "music.py", work / "music.wav", str(seconds)], check=True)
-        film = work / "sovereign-workbench.mp4"
-        enc = subprocess.Popen([ffmpeg, "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", str(FPS), "-i", "-", "-i", str(work / "music.wav"),
-                                "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(film)], stdin=subprocess.PIPE)
-        for i in range(int(seconds * FPS)):
-            page.evaluate("t => window.render(t)", i / FPS)
-            enc.stdin.write(page.screenshot(type="jpeg", quality=96))
-            if i % 150 == 0:
-                print(f"{i / FPS:.0f} s", flush=True)
-        enc.stdin.close()
-        if enc.wait():
-            sys.exit("ffmpeg failed")
-        print(film, film.stat().st_size)
+        yield page
         browser.close()
+    server.shutdown()
+    if errors:
+        raise RuntimeError(f"film.html: {errors[0]}")
+
+
+def draw(folder: str, times: list[tuple[str, float]], quality: int) -> int:
+    with film() as page:
+        for name, t in times:
+            page.evaluate("t => window.render(t)", t)
+            page.screenshot(path=f"{folder}/{name}.jpg", type="jpeg", quality=quality)
+    return len(times)
+
+
+def main() -> None:
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        import imageio_ffmpeg
+        ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    run = lambda *args: subprocess.run([ffmpeg, "-y", "-loglevel", "error", *map(str, args)], check=True)  # noqa: E731
+    with tempfile.TemporaryDirectory() as folder:
+        if "--stills" in sys.argv:
+            draw(folder, [(f"{i:04d}", t) for i, t in enumerate(STILLS)], 80)
+            run("-i", f"{folder}/%04d.jpg", "-vf", "scale=640:-1,tile=3x6:padding=8", "-frames:v", 1, WORK / "contact.jpg")
+            return
+        with film() as page:
+            seconds = page.evaluate("window.DURATION")
+        subprocess.run([sys.executable, WORK / "music.py", WORK / "music.wav", str(seconds)], check=True)
+        frames = [(f"{i:04d}", i / FPS) for i in range(round(seconds * FPS))]
+        with ProcessPoolExecutor(WORKERS) as pool:
+            done = sum(pool.map(draw, [folder] * WORKERS, [frames[k::WORKERS] for k in range(WORKERS)], [96] * WORKERS))
+        assert done == len(frames)
+        out = WORK / "sovereign-workbench.mp4"
+        run("-framerate", FPS, "-i", f"{folder}/%04d.jpg", "-i", WORK / "music.wav", "-c:v", "libx264", "-preset", "medium", "-crf", 18,
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", seconds, "-movflags", "+faststart", out)
+        print(out, out.stat().st_size)
 
 
 if __name__ == "__main__":
