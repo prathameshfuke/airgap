@@ -16,7 +16,7 @@ from typing import Protocol
 from backend import settings
 
 GUARD = Path(__file__).with_name("guard.py")
-IMAGE = "sovereign-sandbox:latest"
+IMAGE = "airgap-sandbox:latest"
 MAX_OUTPUT = 12_000
 NAMESPACES = ["--net", "--mount", "--pid", "--fork", "--kill-child"]
 
@@ -119,7 +119,7 @@ class LinuxSandboxRunner:
 
 
 class DockerSandboxRunner:
-    """For MRPL servers. Build once: docker build -t sovereign-sandbox -f backend/sandbox/Dockerfile ."""
+    """For MRPL servers. Build once: docker build -t airgap-sandbox -f backend/sandbox/Dockerfile ."""
     isolation = "docker"
 
     def run(self, script: Path, workdir: Path, timeout: int = settings.SANDBOX_TIMEOUT) -> SandboxResult:

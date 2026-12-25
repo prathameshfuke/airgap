@@ -52,7 +52,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Sovereign Workbench", lifespan=lifespan, docs_url=None, redoc_url=None)  # Swagger UI loads from a CDN
+app = FastAPI(title="Airgap", lifespan=lifespan, docs_url=None, redoc_url=None)  # Swagger UI loads from a CDN
 
 
 class Turn(BaseModel):

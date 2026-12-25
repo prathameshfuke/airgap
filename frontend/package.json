@@ -1,5 +1,5 @@
 {
-  "name": "sovereign-workbench-ui",
+  "name": "airgap-ui",
   "private": true,
   "type": "module",
   "scripts": { "dev": "vite", "build": "tsc --noEmit && vite build" },

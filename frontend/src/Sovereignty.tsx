@@ -33,7 +33,7 @@ export function TopBar({ status, model, refresh, onMenu }: { status: Status | nu
   return (
     <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-rule bg-light px-4 py-3 lg:flex-nowrap lg:px-6">
       <button type="button" onClick={onMenu} className="icon-btn lg:hidden" aria-label="Open files and runs"><Menu size={20} /></button>
-      <a href="./" className="flex items-center gap-2.5 no-underline"><img src="./logo.svg" alt="" width="28" height="28" /><span className="font-display text-lg tracking-(--tracking-display) whitespace-nowrap">Sovereign Workbench</span></a>
+      <a href="./" className="flex items-center gap-2.5 no-underline"><svg viewBox="0 0 64 64" width="26" height="26" fill="currentColor" aria-hidden><path d="M24 4H40L50.5 32H13.5ZM10.9 39H24.4L16.5 60H3ZM53.1 39H39.6L47.5 60H61Z" /></svg><span className="font-display text-lg tracking-(--tracking-display) whitespace-nowrap">Airgap</span></a>
       <p role="status" title={state?.text} className={`flex items-center gap-2 rounded-pill px-3.5 py-1.5 text-sm font-medium whitespace-nowrap ${state?.cls ?? "live bg-paper-3"}`}>
         {state && <state.icon size={16} aria-hidden />}{state?.label ?? "Connecting"}
       </p>

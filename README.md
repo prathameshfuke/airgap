@@ -1,4 +1,6 @@
-# Sovereign Workbench
+<img src="frontend/public/logo.svg" width="72" alt="">
+
+# Airgap
 
 A self-hosted agentic AI workbench for confidential refinery work. It runs open-weight models on your own server, reads scans and drawings, checks them against internal SOPs, and produces Word, Excel, PowerPoint and Python files.
 
@@ -34,7 +36,7 @@ prints in `.env` as `OLLAMA_BASE_URL` and restart. The top bar turns amber in th
 | Sandbox | `backend/sandbox/` | See below. |
 | Audit | `backend/audit/` | HMAC-chained log, socket monitor, egress guard and live egress test. |
 
-## What the sovereignty claims rest on
+## What the air-gap claims rest on
 
 - **Sandbox.** `SANDBOX_MODE=auto` uses a Linux network namespace with no interfaces, a read-only view of the project, hidden
   secrets, and no capabilities. If namespaces are unavailable it falls back to a seccomp filter that denies `socket()`.

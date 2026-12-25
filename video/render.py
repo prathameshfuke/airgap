@@ -1,4 +1,4 @@
-"""Render film.html frame by frame. Usage: python video/render.py [--stills]    Writes video/sovereign-workbench.mp4"""
+"""Render film.html frame by frame. Usage: python video/render.py [--stills]    Writes video/airgap.mp4"""
 import functools
 import http.server
 import shutil
@@ -74,7 +74,7 @@ def main() -> None:
         with ProcessPoolExecutor(WORKERS) as pool:
             done = sum(pool.map(draw, [folder] * WORKERS, [frames[k::WORKERS] for k in range(WORKERS)], [96] * WORKERS))
         assert done == len(frames)
-        out = WORK / "sovereign-workbench.mp4"
+        out = WORK / "airgap.mp4"
         run("-framerate", FPS, "-i", f"{folder}/%04d.jpg", "-i", WORK / "music.wav", "-c:v", "libx264", "-preset", "medium", "-crf", 18,
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", seconds, "-movflags", "+faststart", out)
         print(out, out.stat().st_size)
