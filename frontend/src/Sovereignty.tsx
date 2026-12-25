@@ -37,7 +37,7 @@ export function TopBar({ status, model, refresh, onMenu }: { status: Status | nu
       <p role="status" title={state?.text} className={`flex items-center gap-2 rounded-pill px-3.5 py-1.5 text-sm font-medium whitespace-nowrap ${state?.cls ?? "live bg-paper-3"}`}>
         {state && <state.icon size={16} aria-hidden />}{state?.label ?? "Connecting"}
       </p>
-      <dl className="flex min-w-0 flex-1 flex-wrap justify-end gap-x-7 gap-y-1 max-lg:order-last max-lg:basis-full max-lg:justify-start">
+      <dl className="flex min-w-0 flex-1 flex-wrap justify-end gap-x-7 gap-y-1 max-lg:order-last max-lg:basis-full max-lg:justify-start max-sm:grid max-sm:grid-cols-2">
         <Reading name="Model" value={model ?? "Idle"} />
         <Reading name="Endpoint" value={status ? (status.reachable ? net!.inference_host : "Not reachable") : "Checking"} alarm={!!status && !status.reachable} />
         <Reading name="Outside sockets" value={String(outside)} alarm={net?.state === "breach"} />
