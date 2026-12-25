@@ -59,7 +59,7 @@ def main() -> None:
     with fitz.open(seed.OUT / "PV-104_Inspection_Report_scan.pdf") as doc:
         pix = doc[0].get_pixmap(dpi=200)
     page = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-    crop(page, 80, 590, 1490, "approval-note")
+    crop(page, 80, 600, 1490, "approval-note")
     crop(page, 100, 1170, 1040, "board-brief")
     crop(Image.open(seed.OUT / "PID_Crude_Charge_Unit.png").convert("RGB"), 900, 500, 2400, "pid")
     curve()
