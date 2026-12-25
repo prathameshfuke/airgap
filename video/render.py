@@ -1,4 +1,4 @@
-"""Render film.html frame by frame. Usage: python video/render.py [--stills]    Writes video/airgap.mp4"""
+"""Render film.html frame by frame. Usage: python video/render.py [--stills]    Writes video/airgap.mp4 and docs/film.webp"""
 import functools
 import http.server
 import shutil
@@ -10,6 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,6 +79,11 @@ def main() -> None:
         run("-framerate", FPS, "-i", f"{folder}/%04d.jpg", "-i", WORK / "music.wav", "-c:v", "libx264", "-preset", "medium", "-crf", 18,
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", seconds, "-movflags", "+faststart", out)
         print(out, out.stat().st_size)
+        # GitHub cannot play a repository's video inside a README, so a silent moving preview links to it.
+        preview = WORK.parent / "docs" / "film.webp"
+        first, *rest = [Image.open(f"{folder}/{name}.jpg").resize((1200, 675), Image.LANCZOS) for name, _ in frames[:: FPS // 10]]
+        first.save(preview, save_all=True, append_images=rest, duration=100, loop=0, quality=76, method=4)
+        print(preview, preview.stat().st_size)
 
 
 if __name__ == "__main__":

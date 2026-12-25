@@ -1,0 +1,39 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: astral-sh/setup-uv@v5
+      - name: Install, build the UI, run the tests
+        run: bash scripts/setup_studio.sh
+      - name: Open the start screen on a desktop and a phone
+        run: |
+          uv pip install -q --python .venv/bin/python playwright
+          .venv/bin/python -m playwright install --with-deps chromium >/dev/null
+          (.venv/bin/python -m backend.main > server.log 2>&1 &)
+          timeout 60 sh -c 'until curl -fs http://127.0.0.1:8000 >/dev/null; do sleep 1; done' || { cat server.log; exit 1; }
+          .venv/bin/python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser, errors = p.chromium.launch(), []
+              for name, width, height in (("desktop", 1440, 900), ("phone", 390, 844)):
+                  page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
+                  page.on("pageerror", lambda e: errors.append(str(e)))
+                  page.goto("http://127.0.0.1:8000")
+                  page.get_by_label("Request").wait_for()
+                  page.wait_for_timeout(1500)
+                  page.screenshot(path=f"{name}.png")
+                  wide = page.evaluate("document.documentElement.scrollWidth")
+                  assert wide <= width, f"{name}: the page is {wide} px wide in a {width} px window"
+              assert not errors, errors
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screens, path: "*.png", if-no-files-found: ignore }
