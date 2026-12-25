@@ -28,7 +28,7 @@ from backend.router.registry import LLMError, Model, Registry, registry
 MAX_STEPS = 16
 MAX_RETRIES = 3  # consecutive sandbox failures, and separately, rejected final answers
 
-SYSTEM = """You are the engineering assistant of a refinery, running fully on-premise. You finish multi-step work with tools.
+SYSTEM = """You are {role}, running fully on-premise. You finish multi-step work with tools.
 
 TOOLS
 {tools}
@@ -337,7 +337,7 @@ class Agent:
         yield self._log({"type": "plan", "steps": steps})
 
         attached = "\n".join(f"- {f.name}" for f in self.ctx.files) or "none"
-        messages = [{"role": "system", "content": SYSTEM.format(tools=self._tool_list())}]
+        messages = [{"role": "system", "content": SYSTEM.format(role=settings.WORKSPACE["role"], tools=self._tool_list())}]
         for turn in self.history[-4:]:
             messages.append({"role": "assistant" if turn["role"] == "assistant" else "user", "content": turn["content"][:3000]})
         # Attachments are always read before the model decides anything, so it never works from a file name.

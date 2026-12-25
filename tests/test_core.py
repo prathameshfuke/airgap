@@ -97,6 +97,20 @@ def test_sandbox_timeout_and_files(work):
 
 # -- audit ------------------------------------------------------------------
 
+def test_another_field_needs_only_settings(work, monkeypatch):
+    """The role reaches the model and the organisation reaches the finished note, with no code changed."""
+    from docx import Document
+    monkeypatch.setattr(settings, "WORKSPACE", {"role": "the policy assistant of a hospital", "organisation": "CITY HOSPITAL", "short_name": "CH"})
+    for runner in {r.isolation: r for r in (get_runner(), LinuxSandboxRunner("seccomp"))}.values():
+        r = run_code(runner, work, "from mrpl_docs import approval_note\napproval_note('n.docx', 'Ward audit', 'Background.')")
+        doc = Document(work / "n.docx")
+        assert doc.paragraphs[0].text == "CITY HOSPITAL" and doc.tables[0].cell(0, 1).text.startswith("CH/"), r
+        (work / "n.docx").unlink()
+    reg = FakeRegistry(['{"steps": ["answer"]}', "FINAL: Hello."])
+    list(loop.Agent("Say hello", [], reg=reg).run())
+    assert reg.last_messages[0]["content"].startswith("You are the policy assistant of a hospital, ")
+
+
 def test_audit_chain_detects_tampering():
     for i in range(4):
         logger.record("t", {"i": i})

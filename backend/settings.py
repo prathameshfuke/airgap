@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 
+import yaml
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +19,7 @@ AUDIT_DB = DATA / "audit.db"
 AUDIT_KEY = DATA / ".audit_key"
 DEMO = ROOT / "demo_data"
 MODELS_YAML = ROOT / "config" / "models.yaml"
+WORKSPACE = yaml.safe_load((ROOT / "config" / "workspace.yaml").read_text())  # role, organisation, short_name
 for d in (UPLOADS, ARTIFACTS, KB_FILES):
     d.mkdir(parents=True, exist_ok=True)
 

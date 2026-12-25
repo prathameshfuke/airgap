@@ -2,15 +2,13 @@
 
 Airgap reads scanned reports and drawings, checks them against your own procedures, and hands back Word, Excel, PowerPoint and Python files. It runs open-weight models on your server, so nothing has to go to a cloud service.
 
-<!-- film -->
+It comes set up for engineering work in a refinery. The same private AI [can be set up for other work](#use-it-for-other-work).
 
 ## What it does
 
 Ask for an approval note on a pressure vessel. Airgap reads the scanned inspection report, finds the limits in your SOPs, and compares every reading with its limit.
 
 ![Wall thickness at eight points of the demo vessel. CML-07 is at 10.4 mm, below the 10.8 mm minimum. CML-06 is at 11.4 mm, within 1 mm of it.](docs/thickness.webp)
-
-<!-- screens -->
 
 ## Why you can trust a number
 
@@ -63,6 +61,16 @@ Without a GPU, pull `qwen2.5:3b qwen2.5-coder:3b qwen2.5vl:3b nomic-embed-text` 
 prints in `.env` as `OLLAMA_BASE_URL` and restart. The top bar turns amber in this mode because prompts leave the machine.
 
 **Air-gap demo:** set `OLLAMA_BASE_URL=http://127.0.0.1:11434/v1`, restart, and press **Verify air-gap**.
+
+## Use it for other work
+
+Reading, search with citations, limit checks, the sandbox and the audit log do not depend on the field. To set up a copy for a hospital, a law firm, a bank or your own team:
+
+1. **Add your documents** in the app: PDF, Word, text or Markdown. Limits are read from numbered clauses such as `3.1`.
+2. **Set the role and the organisation** in `config/workspace.yaml`.
+3. **Adjust the task keywords** in `config/models.yaml` if your requests use other words.
+
+Only the refinery setup has been tested from start to finish. The Word note keeps its approval layout, and the drawing reader knows P&IDs, so another layout or type of drawing needs code.
 
 ## Known limits
 

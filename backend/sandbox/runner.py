@@ -98,7 +98,8 @@ class LinuxSandboxRunner:
         # A fresh environment: nothing from the server process (URLs, keys) reaches agent code.
         return {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(workdir), "LANG": "C.UTF-8", "MPLBACKEND": "Agg",
                 "MPLCONFIGDIR": str(Path(tempfile.gettempdir()) / "workbench-mpl"), "LIMIT_CPU": str(timeout),
-                "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2"}
+                "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2",
+                "ORG": settings.WORKSPACE["organisation"], "ORG_SHORT": settings.WORKSPACE["short_name"]}
 
     def run(self, script: Path, workdir: Path, timeout: int = settings.SANDBOX_TIMEOUT) -> SandboxResult:
         workdir = workdir.resolve()
@@ -128,7 +129,8 @@ class DockerSandboxRunner:
         cmd = ["docker", "run", "--rm", "--name", name, "--network=none", "--read-only", "--tmpfs=/tmp",
                "--cap-drop=ALL", "--security-opt=no-new-privileges", "--memory=4g", "--cpus=2", "--pids-limit=256",
                f"--user={os.getuid()}:{os.getgid()}", "-e", "MPLCONFIGDIR=/tmp", "-e", "HOME=/tmp",
-               "-e", f"LIMIT_CPU={timeout}",
+               "-e", f"LIMIT_CPU={timeout}", "-e", f"ORG={settings.WORKSPACE['organisation']}",
+               "-e", f"ORG_SHORT={settings.WORKSPACE['short_name']}",
                "-v", f"{workdir}:/work", "-v", f"{settings.UPLOADS}:/inputs:ro", "-w", "/work",
                IMAGE, "python", "-I", "-B", "/sandbox/guard.py", "netns", f"/work/{script.name}", "/inputs"]
         result = _execute(cmd, workdir, dict(os.environ), timeout, self.isolation)

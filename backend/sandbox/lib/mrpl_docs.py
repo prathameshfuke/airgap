@@ -7,11 +7,12 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import math
+import os
 import re
 from pathlib import Path
 
 NAVY, RED, AMBER, GREEN = "1F3A5F", "F8D7DA", "FFF0C9", "DDF0DF"
-ORG = "MANGALORE REFINERY AND PETROCHEMICALS LIMITED"
+ORG, ORG_SHORT = os.environ.get("ORG", "ORGANISATION"), os.environ.get("ORG_SHORT", "ORG")  # from config/workspace.yaml
 
 
 def _shade_for(text) -> str | None:
@@ -129,7 +130,7 @@ def approval_note(path, subject, background, findings=(), recommendations=(), re
         r.bold, r.font.size, r.font.color.rgb = True, Pt(size), RGBColor.from_string(NAVY)
     date = date or _dt.date.today().strftime("%d %B %Y")
     meta = doc.add_table(rows=0, cols=2, style="Table Grid")
-    for k, v in (("Ref. No.", ref_no or f"MRPL/{department.split()[0].upper()[:4]}/{_dt.date.today():%Y}/DRAFT"),
+    for k, v in (("Ref. No.", ref_no or f"{ORG_SHORT}/{department.split()[0].upper()[:4]}/{_dt.date.today():%Y}/DRAFT"),
                  ("Date", date), ("Department", department), ("To", to), ("Subject", subject)):
         cells = meta.add_row().cells
         cells[0].width, cells[1].width = Cm(3.5), Cm(13.1)
