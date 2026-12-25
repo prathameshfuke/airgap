@@ -1,0 +1,13 @@
+.env
+data/*
+!data/.gitkeep
+demo_data/
+node_modules/
+frontend/dist/
+__pycache__/
+.venv/
+frontend/public/tasks/
+video/shots/
+video/stills/
+video/contact.jpg
+video/music.wav

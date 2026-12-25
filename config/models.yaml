@@ -1,0 +1,67 @@
+# Declarative model registry. Adding a model = add an entry here (and `ollama pull` it).
+# No code change, no restart: the file is re-read when it changes.
+#
+# For each task the router takes the highest-priority model that is present on the inference
+# server and has every capability in `requires`.
+# `context` must not exceed the server's own limit (OLLAMA_CONTEXT_LENGTH): Ollama ignores
+# per-request context sizes on its OpenAI-compatible endpoint.
+
+models:
+  - id: qwen2.5-coder:14b
+    capabilities: [code, tools]
+    context: 16384
+    priority: 100
+  - id: qwen2.5:14b
+    capabilities: [drafting, tools, code]
+    context: 16384
+    priority: 90
+  - id: qwen2.5vl:7b
+    capabilities: [vision, tools]
+    context: 16384
+    priority: 80
+  - id: nomic-embed-text
+    capabilities: [embeddings]
+    context: 2048
+    priority: 100
+
+  # Small versions for machines without a GPU. Used only when the larger ones are not installed.
+  - id: qwen2.5-coder:3b
+    capabilities: [code, tools]
+    context: 8192
+    priority: 20
+  - id: qwen2.5:3b
+    capabilities: [drafting, tools, code]
+    context: 8192
+    priority: 10
+  - id: qwen2.5vl:3b
+    capabilities: [vision, tools]
+    context: 8192
+    priority: 10
+
+  # Example: uncomment after `ollama pull qwen3-vl:8b` and vision work moves to it.
+  # - id: qwen3-vl:8b
+  #   capabilities: [vision, tools]
+  #   context: 16384
+  #   priority: 85
+
+tasks:
+  coding_calc:
+    requires: [code]
+    description: engineering calculations, Python code, plots, spreadsheets with formulas
+    keywords: [calculate, calculation, compute, python, script, code, debug, formula, formulas, plot, curve,
+               pressure drop, darcy, reynolds, flow rate, flow rates, excel, xlsx, spreadsheet, simulate, regression]
+  doc_drafting_rag:
+    requires: [drafting]
+    description: drafting approval notes, letters, reports, board briefs from documents and SOPs
+    keywords: [draft, approval note, note, letter, memo, report, word, docx, powerpoint, pptx, presentation,
+               board, brief, slides, minutes, formal]
+  multimodal_vision:
+    requires: [vision]
+    driver: [drafting]   # vision models read well but call tools badly, so a text model runs the steps
+    description: reading drawings, P&IDs, photographs, handwritten notes
+    keywords: [drawing, "p&id", pid, photo, photograph, image, picture, handwritten, valves, instrumentation,
+               tags, symbols, diagram, schematic]
+  kb_research:
+    requires: [drafting]
+    description: answering questions from internal SOPs and manuals with citations
+    keywords: [sop, sops, manual, procedure, policy, knowledge base, what does, according to, clause, guideline]
