@@ -4,11 +4,31 @@ Airgap reads scanned reports and drawings, checks them against your own procedur
 
 It comes set up for engineering work in a refinery. The same private AI [can be set up for other work](#use-it-for-other-work).
 
+[![Forty-seven seconds of Airgap: it reads a scanned report, compares every reading with its limit, and writes the approval note](docs/film.webp)](video/airgap.mp4)
+
+**[Watch the film with sound](video/airgap.mp4)** (47 seconds)
+
 ## What it does
 
 Ask for an approval note on a pressure vessel. Airgap reads the scanned inspection report, finds the limits in your SOPs, and compares every reading with its limit.
 
 ![Wall thickness at eight points of the demo vessel. CML-07 is at 10.4 mm, below the 10.8 mm minimum. CML-06 is at 11.4 mm, within 1 mm of it.](docs/thickness.webp)
+
+The finished run shows what must happen before restart, what can be scheduled, and the Word note beside it.
+
+![A finished run in Airgap. The answer lists the work needed before restart with its SOP clauses, and the approval note is open on the right.](docs/run.webp)
+
+Drawings become a parts list, with each tag read twice: once by OCR and once by the vision model.
+
+![A plant drawing next to the parts list read from it, with 24 tags.](docs/drawing.webp)
+
+Calculations become a spreadsheet with live formulas, checked against the worked example in your own design guide.
+
+![The pressure drop sheet. Inputs at the top, results as live formulas below, and a column that flags velocities under the limit.](docs/sheet.webp)
+
+It works on a phone too.
+
+<img src="docs/phone.webp" width="720" alt="Airgap on a phone: the start screen, a finished run, and the readings outside their limits.">
 
 ## Why you can trust a number
 
@@ -77,6 +97,7 @@ Only the refinery setup has been tested from start to finish. The Word note keep
 - **Audit log.** It detects edits, but detecting entries cut from the end needs the head hash noted elsewhere.
 - **Login.** There is none, so keep it on `127.0.0.1` or behind your own SSO proxy. The host's own firewall is still the outer boundary.
 - **Limit checks.** They cover numeric limits, dates and yes/no defects that the model finds in the retrieved SOP text. A limit it does not find is not checked, so the comparison table in each run shows exactly what was.
+- **Runs vary.** The models do not write the same thing twice, and a run can fail. Its checks then mark it **Not completed** or **Has open points**. Run it again, or settle the points yourself.
 - **Drafts.** Approval notes are drafts for a competent person to review and sign.
 
 The demo SOPs, report and drawing are invented.

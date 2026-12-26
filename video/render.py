@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "video"
 FPS, WORKERS = 30, 3  # every frame depends only on its time, so browsers can share the work. Each needs about 0.5 GB
-STILLS = (1.2, 3.4, 5, 7.9, 10, 13.2, 15.6, 17, 19.5, 22, 24.6, 26, 28, 31.5, 34.5, 35.9, 36.5, 38.5)
+STILLS = (1.2, 3.4, 5, 7.9, 10, 13.2, 15.6, 17, 19.5, 22, 24.6, 26, 28, 31.5, 34.5, 36.4, 38, 39.2, 41.5, 43.4, 44, 46)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -66,7 +66,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as folder:
         if "--stills" in sys.argv:
             draw(folder, [(f"{i:04d}", t) for i, t in enumerate(STILLS)], 80)
-            run("-i", f"{folder}/%04d.jpg", "-vf", "scale=640:-1,tile=3x6:padding=8", "-frames:v", 1, WORK / "contact.jpg")
+            run("-i", f"{folder}/%04d.jpg", "-vf", "scale=640:-1,tile=3x7:padding=8", "-frames:v", 1, WORK / "contact.jpg")
             return
         with film() as page:
             seconds = page.evaluate("window.DURATION")
@@ -77,7 +77,8 @@ def main() -> None:
         assert done == len(frames)
         out = WORK / "airgap.mp4"
         run("-framerate", FPS, "-i", f"{folder}/%04d.jpg", "-i", WORK / "music.wav", "-c:v", "libx264", "-preset", "medium", "-crf", 18,
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", seconds, "-movflags", "+faststart", out)
+            "-vf", "scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp",
+            "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-t", seconds, "-movflags", "+faststart", out)
         print(out, out.stat().st_size)
         # GitHub cannot play a repository's video inside a README, so a silent moving preview links to it.
         preview = WORK.parent / "docs" / "film.webp"

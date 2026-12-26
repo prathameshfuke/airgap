@@ -13,11 +13,13 @@ h1 { position: absolute; left: 120px; top: 0; width: 660px; font: 400 84px/1.04 
 h1 span { display: inline-block; white-space: pre; }
 .frame { position: absolute; overflow: hidden; border-radius: 24px; background: var(--light); box-shadow: var(--shadow); }
 .frame img, .free img { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; }
-.free { position: absolute; }
+.free { position: absolute; } .pair { inset: 0; }
 #mark { position: absolute; border: 5px solid var(--alarm); border-radius: 14px; }
 #cursor { position: absolute; left: 0; top: 0; width: 40px; }
 #count { position: absolute; right: 120px; top: 92px; display: flex; align-items: center; gap: 28px; font-size: 36px; line-height: 1.2; color: var(--ink-2); }
 #count b { font: 400 168px/1 "Funnel Display"; letter-spacing: -0.04em; color: var(--alarm); }
+#s9 p { position: absolute; }
+.swap { position: absolute; overflow: hidden; } .swap b { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 400; }
 #ring { position: absolute; width: 90px; height: 90px; margin: -45px; border-radius: 50%; border: 4px solid var(--accent); }
 </style></head><body>
 <section class="scene" id="s1"><h1 data-y="400">10.4 mm of steel. Safe to restart?</h1>
@@ -28,14 +30,19 @@ h1 span { display: inline-block; white-space: pre; }
 <section class="scene" id="s4"><h1 data-y="96" style="width:1100px;font-size:76px">Code compares every reading with its limit.</h1><p id="count"><b>0</b><span>outside<br>their limits</span></p><div class="frame" id="limits" style="left:120px;top:290px;width:1680px;height:900px"></div></section>
 <section class="scene" id="s5"><h1 data-y="400">You get a draft note, ready for review.</h1><div class="frame" id="note" style="left:880px;top:90px;width:920px;height:1100px"></div></section>
 <section class="scene" id="s6"><h1 data-y="96" style="width:1680px">Drawings, calculations and board briefs too.</h1>
-  <div class="frame" id="tags" style="left:120px;top:280px;width:538px;height:900px"></div><div class="frame" id="curve" style="left:691px;top:280px;width:538px;height:900px"></div><div class="frame" id="brief" style="left:1262px;top:280px;width:538px;height:900px"></div></section>
+  <div class="free pair" id="g1"><div class="frame" style="left:120px;top:270px;width:960px;height:594px"><img id="pid" src="shots/pid.png" style="width:960px"></div><div class="frame" id="tags" style="left:1120px;top:270px;width:680px;height:900px"></div></div>
+  <div class="free pair" id="g2"><div class="frame" id="curve" style="left:120px;top:270px;width:680px;height:409px"></div><div class="frame" id="sheet" style="left:840px;top:270px;width:960px;height:900px"></div></div>
+  <div class="free pair" id="g3"><div class="frame" id="brief" style="left:120px;top:270px;width:1680px;height:900px"></div></div></section>
 <section class="scene dark" id="s7"><h1 data-y="120" style="width:1680px">Agent code has no way out.</h1><div class="frame" id="egress" style="left:120px;top:290px;width:1680px;height:620px"></div></section>
+<section class="scene" id="s9"><h1 data-y="190" style="width:1680px;font-size:150px">Private AI for</h1><div class="swap" id="field" style="left:120px;top:345px;width:1700px;height:210px;font:400 168px/1.15 'Funnel Display';letter-spacing:-.034em;color:var(--accent)"></div>
+  <div class="frame" id="setup" style="left:120px;top:640px;width:1680px;height:290px;font-size:42px;line-height:1.3"><p style="left:56px;top:62px;color:var(--ink-2)">Its role</p><div class="swap" id="role" style="left:430px;top:62px;width:1220px;height:58px"></div>
+  <i class="abs" style="position:absolute;left:56px;right:56px;top:144px;height:2px;background:oklch(90% 0.012 230)"></i><p style="left:56px;top:172px;color:var(--ink-2)">Your documents</p><div class="swap" id="papers" style="left:430px;top:172px;width:1220px;height:58px"></div></div></section>
 <section class="scene" id="s8"><div class="free" id="end" style="left:0;top:330px;width:1920px;text-align:center"><svg viewBox="0 0 64 64" style="display:block;width:190px;margin:0 auto 40px" fill="#0d2233"><path d="M24 4H40L50.5 32H13.5Z"/><path id="legL" d="M10.9 39H24.4L16.5 60H3Z"/><path id="legR" d="M53.1 39H39.6L47.5 60H61Z"/></svg>
   <h1 style="position:static;width:auto;font-size:150px">Airgap</h1><p style="margin-top:28px;font-size:40px;color:var(--ink-2)">Built to run on your own server.</p><p id="link" style="margin-top:40px;font-size:30px;color:var(--accent)">github.com/prathameshfuke/airgap</p></div></section>
 <script>
 const $ = (id) => document.getElementById(id);
-const BAR = 2.5, CUTS = { s1: [0, 3.75], s2: [3.75, 8.75], s3: [8.75, 13.75], s4: [13.75, 20], s5: [20, 25], s6: [25, 30], s7: [30, 35], s8: [35, 40] };
-window.DURATION = 40;
+const BAR = 2.5, CUTS = { s1: [0, 3.75], s2: [3.75, 8.75], s3: [8.75, 13.75], s4: [13.75, 20], s5: [20, 25], s6: [25, 30], s7: [30, 35], s9: [35, 42.5], s8: [42.5, 47.5] };
+window.DURATION = 47.5;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const out = (x) => 1 - (1 - clamp(x)) ** 4;
 const io = (x) => (x = clamp(x), x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
@@ -56,11 +63,15 @@ function place(id, name, width, pad = 0) {
   $(id).append(img);
   return { img, k, h: M[name].h * k, rows: M[name].rows.map((r) => r * k) };
 }
+const WORK = [["factories.", "Engineering assistant of a refinery", "SOPs and inspection reports"], ["hospitals.", "Policy assistant of a hospital", "Care policies and audit reports"],
+  ["law firms.", "Contracts assistant of a law firm", "Contracts and clause guides"], ["banks.", "Compliance assistant of a bank", "Policies and audit files"], ["your work.", "Whatever your team needs", "Whatever your team uses"]];
+const TURN = [0.35, 1.875, 3.125, 4.375, 5.3125];  // on the beat
+["field", "role", "papers"].forEach((id, k) => { $(id).innerHTML = WORK.map((w) => `<b>${w[k]}</b>`).join(""); });
 const P = {};
 window.ready = (async () => {
   M = await (await fetch("shots/shots.json")).json();
   P.steps = place("steps", "steps", 900); P.limits = place("limits", "limits", 1680, 48); P.note = place("note", "note", 920);
-  P.tags = place("tags", "tags", 538); P.curve = place("curve", "curve", 538); P.brief = place("brief", "brief", 538);
+  P.tags = place("tags", "tags", 1240); P.curve = place("curve", "curve", 680); P.sheet = place("sheet", "sheet", 960); P.brief = place("brief", "brief", 1680);
   P.egress = place("egress", "egress", 1680, 48);
   P.type = await Promise.all(Array.from({ length: M.type00.frames }, async (_, i) => { const im = new Image(); im.src = `shots/type${String(i).padStart(2, "0")}.png`; await im.decode(); return im.src; }));
   for (const h of document.querySelectorAll("h1[data-y]")) { h.style.top = `${h.dataset.y}px`; h.innerHTML = h.textContent.split(" ").map((w) => `<span>${w} </span>`).join(""); }
@@ -82,7 +93,7 @@ window.render = (now) => {
     s.style.opacity = now < a - 0.01 ? 0 : Math.min(id === "s1" ? 1 : clamp(t / 0.3), clamp((end - now + 0.3) / 0.3));
     s.style.visibility = s.style.opacity === "0" ? "hidden" : "visible";
     s.querySelectorAll("h1[data-y] span").forEach((w, i) => rise(w, spring(t + (id === "s1" ? 0.25 : -0.1) - i * 0.055, SPRING.gentle), 44));
-    if (s.style.visibility === "visible") ({ s1, s2, s3, s4, s5, s6, s7, s8 })[id](t);
+    if (s.style.visibility === "visible") ({ s1, s2, s3, s4, s5, s6, s7, s8, s9 })[id](t);
   }
 };
 function s1(t) {  // push in on the CML-07 row of the scan
@@ -109,8 +120,24 @@ function s4(t) {
   $("count").style.opacity = clamp((t - 0.5) / 0.4); $("count").firstChild.textContent = n; $("count").firstChild.style.transform = `scale(${1 + 0.16 * Math.exp(-since * 9)})`;
   const over = P.limits.h + 96 - 740; $("limits").querySelector("img").style.transform = `translateY(${-Math.max(0, over) * io((t - 3.4) / 1.8)}px)`; }
 function s5(t) { rise($("note"), spring(t, SPRING.soft), 120); P.note.img.style.transform = `translateY(${-Math.max(0, Math.min(P.note.h - 990, 900)) * io((t - 1.5) / 3)}px)`; }
-function s6(t) { ["tags", "curve", "brief"].forEach((id, i) => rise($(id), spring(t - 0.3 - i * 0.3125, SPRING.gentle), 140)); }
+const SHOWN = [0.3, 1.875, 3.4375];  // a drawing, a calculation, a brief
+function s6(t) {
+  ["g1", "g2", "g3"].forEach((id, i) => {
+    const go = i < 2 ? out((t - SHOWN[i + 1]) / 0.35) : 0;
+    [...$(id).children].forEach((el, n) => rise(el, spring(t - SHOWN[i] - n * 0.12, SPRING.gentle), 140));
+    $(id).style.opacity = 1 - go; $(id).style.transform = `translateY(${-60 * go}px)`;
+  });
+  P.tags.img.style.transform = `translateY(${-Math.max(0, P.tags.h - 860) * io((t - 0.7) / 1.4)}px)`;
+  P.brief.img.style.transform = `translateY(${-mix(185, 420, io((t - 3.9) / 1.4))}px)`;
+}
 function s7(t) { rise($("egress"), spring(t, SPRING.soft), 80); reveal(P.egress, t, 0.6, 0.5); }
+function s9(t) {  // one setup rolls into the next
+  rise($("setup"), spring(t - 0.2, SPRING.soft), 80);
+  ["field", "role", "papers"].forEach((id, k) => [...$(id).children].forEach((b, i) => {
+    const late = k * 0.07, come = spring(t - TURN[i] - late, SPRING.gentle), go = i < TURN.length - 1 ? out((t - TURN[i + 1] - late) / 0.35) : 0;
+    b.style.transform = `translateY(${(1 - come) * 110 - go * 110}%)`; b.style.opacity = clamp(come * 3) * (1 - go);
+  }));
+}
 function s8(t) {
   rise($("end"), spring(t - 0.1, SPRING.soft), 40);
   const shut = 1 - spring(t - 0.9, SPRING.bouncy);  // the A starts solid, then its crossbar opens into a gap

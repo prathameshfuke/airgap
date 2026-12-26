@@ -5,6 +5,7 @@ Usage: python video/capture.py [http://127.0.0.1:8000]    Needs: playwright + ch
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -71,6 +72,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with fitz.open(ROOT / "demo_data" / "PV-104_Inspection_Report_scan.pdf") as doc:
         doc[0].get_pixmap(dpi=200).save(OUT / "report.png")
+    shutil.copy(ROOT / "demo_data" / "PID_Crude_Charge_Unit.png", OUT / "pid.png")
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1600, "height": 900}, device_scale_factor=2)

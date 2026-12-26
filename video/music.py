@@ -1,6 +1,9 @@
-"""An original, quiet soundtrack at 96 bpm, so every cut in film.html lands on a beat. Usage: python video/music.py out.wav 40"""
+"""An original, quiet soundtrack at 96 bpm, so every cut in film.html lands on a beat, with a voice over it. Usage: python video/music.py out.wav 47.5
+
+The lines in voice/ are spoken by an AI voice (Sarvam, sophia_en_conversational)."""
 import sys
 import wave
+from pathlib import Path
 
 import numpy as np
 
@@ -65,6 +68,21 @@ for delay, gain in ((0.031, 0.25), (0.067, 0.2), (0.113, 0.16), (0.187, 0.12), (
 t = np.arange(n) / RATE
 wet *= (np.minimum(1, t / 0.4) * np.minimum(1, (seconds - t) / 2.5))[:, None]
 wet = np.tanh(wet / np.abs(wet).max() * 1.1) * 0.7
+# One spoken line for each scene, at the second it starts. The music dips under it.
+voice, under, free = np.zeros(n), np.zeros(n), 0.0
+for line, at in enumerate((0.05, 4.4, 9.1, 14.05, 20.4, 25.5, 30.6, 35.35, 43.4), 1):
+    with wave.open(str(Path(__file__).parent / "voice" / f"{line}.wav")) as f:
+        assert (f.getframerate(), f.getnchannels()) == (RATE, 1)
+        x = np.frombuffer(f.readframes(f.getnframes()), "<i2") / 32768
+    on = np.nonzero(np.convolve(np.abs(x), np.ones(480) / 480, "same") > 0.03 * np.abs(x).max())[0]
+    x = x[on[0] : on[-1] + 1440] / np.sqrt((x[np.abs(x) > 0.02] ** 2).mean()) * 0.17
+    i = int(at * RATE)
+    assert at >= free and i + len(x) <= n, f"line {line} does not fit"
+    free = at + len(x) / RATE
+    voice[i : i + len(x)] += x
+    under[max(0, i - RATE // 10) : i + len(x) + RATE // 10] = 1
+under = np.convolve(under, np.ones(RATE // 5) / (RATE // 5), "same")
+wet = np.tanh(wet * (1 - 0.62 * under)[:, None] + voice[:, None]) * 0.92
 with wave.open(out, "wb") as f:
     f.setnchannels(2), f.setsampwidth(2), f.setframerate(RATE)
     f.writeframes((wet * 32767).astype("<i2").tobytes())
