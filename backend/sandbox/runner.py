@@ -120,7 +120,7 @@ class LinuxSandboxRunner:
 
 
 class DockerSandboxRunner:
-    """For MRPL servers. Build once: docker build -t airgap-sandbox -f backend/sandbox/Dockerfile ."""
+    """For servers with Docker. Build once: docker build -t airgap-sandbox -f backend/sandbox/Dockerfile ."""
     isolation = "docker"
 
     def run(self, script: Path, workdir: Path, timeout: int = settings.SANDBOX_TIMEOUT) -> SandboxResult:

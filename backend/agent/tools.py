@@ -173,8 +173,8 @@ def run_python_sandbox(ctx: RunContext, code: str) -> ToolResult:
         return ToolResult(False, f"Not run. {done} is already complete and checked against the drawing. Do not rebuild it. "
                                  "Send FINAL with the answer the user asked for.", {"refused": True})
     helpers = [h for h in ("approval_note", "calc_sheet", "board_brief") if re.search(rf"\b{h}\(", code)]
-    if helpers and "mrpl_docs" not in code:
-        code = f"from mrpl_docs import {', '.join(helpers)}\n{code}"
+    if helpers and "airgap_docs" not in code:
+        code = f"from airgap_docs import {', '.join(helpers)}\n{code}"
     ctx.script_no += 1
     script = ctx.workdir / f"script_{ctx.script_no}.py"
     script.write_text(code)

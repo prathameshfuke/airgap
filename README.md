@@ -100,4 +100,4 @@ Only the refinery setup has been tested from start to finish. The Word note keep
 - **Runs vary.** The models do not write the same thing twice, and a run can fail. Its checks then mark it **Not completed** or **Has open points**. Run it again, or settle the points yourself.
 - **Drafts.** Approval notes are drafts for a competent person to review and sign.
 
-The demo SOPs, report and drawing are invented.
+The demo company, SOPs, report and drawing are invented.

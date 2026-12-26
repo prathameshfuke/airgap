@@ -1,4 +1,4 @@
-"""Helpers available to agent-written scripts: `from mrpl_docs import approval_note, calc_sheet, board_brief`.
+"""Helpers available to agent-written scripts: `from airgap_docs import approval_note, calc_sheet, board_brief`.
 
 They fix house style so the model only has to supply content.
 """

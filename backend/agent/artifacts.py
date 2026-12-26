@@ -118,7 +118,7 @@ def problems(path: Path, want_formulas: bool = False) -> list[str]:
     if ext == ".xlsx":
         cells = [c for s in p["sheets"] for r in s["rows"] for c in r]
         if want_formulas and not any(isinstance(c, dict) for c in cells):
-            found.append("no live formulas, only pasted values. Rebuild it with calc_sheet from mrpl_docs, "
+            found.append("no live formulas, only pasted values. Rebuild it with calc_sheet from airgap_docs, "
                          "giving the calculated columns as formula text")
         if bad := [c for c in cells if re.search(r"#(REF|NAME|DIV/0|VALUE|NUM|N/A)", c["v"] if isinstance(c, dict) else c)]:
             found.append(f"{len(bad)} cell(s) show an Excel error")

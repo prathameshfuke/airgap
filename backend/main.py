@@ -30,7 +30,7 @@ KB_TYPES = {".pdf", ".docx", ".txt", ".md"}
 DEMOS = [
     {"id": "approval-note", "title": "Approval note from a scanned inspection report", "file": "PV-104_Inspection_Report_scan.pdf",
      "prompt": "Extract all critical findings, cross-check against our Pressure Vessel Maintenance SOP in the local KB, and draft a "
-               "formal MRPL-style Approval Note as a Word document named Approval_Note_PV104.docx."},
+               "formal Approval Note as a Word document named Approval_Note_PV104.docx."},
     {"id": "pressure-drop", "title": "Pressure drop calculation with live Excel formulas", "file": None,
      "prompt": "Calculate the Darcy-Weisbach pressure drop for crude oil flow in a 12-inch schedule-40 carbon steel pipeline across "
                "flow rates from 100 to 500 m³/hr, plot the curve as pressure_drop_curve.png, and export a verified Excel calculation "

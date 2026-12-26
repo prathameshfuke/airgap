@@ -432,7 +432,7 @@ def _action(requires: str) -> str:
 
 
 def house_facts(rows: list[dict], document: str, clauses: dict[str, Clause]) -> dict:
-    """Everything a note or brief must state exactly, for mrpl_docs to write. The model never retypes any of it."""
+    """Everything a note or brief must state exactly, for airgap_docs to write. The model never retypes any of it."""
     actions = [{"text": f"{', '.join(filter(None, (r['item'], r['location'])))}: {_action(r['requires'])}", "clause": r["clause"],
                 "before_restart": bool(re.search(r"restart|return(?:ed)? to service", r["requires"]))} for r in rows if r["status"] != "OK"]
     source = re.findall(r"^((?:Report|Certificate) (?:no|number)\b\.?|Inspection date|Date of inspection) \| (.+)$", document, re.M | re.I)

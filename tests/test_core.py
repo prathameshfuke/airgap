@@ -103,7 +103,7 @@ def test_another_field_needs_only_settings(work, monkeypatch):
     from docx import Document
     monkeypatch.setattr(settings, "WORKSPACE", {"role": "the policy assistant of a hospital", "organisation": "CITY HOSPITAL", "short_name": "CH"})
     for runner in {r.isolation: r for r in (get_runner(), LinuxSandboxRunner("seccomp"))}.values():
-        r = run_code(runner, work, "from mrpl_docs import approval_note\napproval_note('n.docx', 'Ward audit', 'Background.')")
+        r = run_code(runner, work, "from airgap_docs import approval_note\napproval_note('n.docx', 'Ward audit', 'Background.')")
         doc = Document(work / "n.docx")
         assert doc.paragraphs[0].text == "CITY HOSPITAL" and doc.tables[0].cell(0, 1).text.startswith("CH/"), r
         (work / "n.docx").unlink()
@@ -206,7 +206,7 @@ def test_agent_that_repeats_itself_is_asked_differently():
 
 
 def test_agent_rejects_invented_references():
-    note = ("from mrpl_docs import approval_note\napproval_note('n.docx', 's', '" + "word " * 130 + "', [{'Status':'Critical'}], ['r'], ['SOP-XYZ-999'])")
+    note = ("from airgap_docs import approval_note\napproval_note('n.docx', 's', '" + "word " * 130 + "', [{'Status':'Critical'}], ['r'], ['SOP-XYZ-999'])")
     reg = FakeRegistry(['{"steps": ["x"]}', f"```python\n{note}\n```", "FINAL: ok", "FINAL: ok", "FINAL: ok", "FINAL: ok"])
     events = list(loop.Agent("Draft an approval note", [], reg=reg).run())
     assert events[-1]["status"] == "incomplete"
@@ -218,7 +218,7 @@ def test_agent_must_search_before_writing_and_heeds_review(tmp_path, monkeypatch
     f = tmp_path / "SOP-Q-007.txt"
     f.write_text("Valve procedure\n1 Limits\nSafety valves shall be tested every 24 months without exception.\n")
     kb.index(f)
-    note = ("```python\nfrom mrpl_docs import approval_note\napproval_note('n.docx', 's', '" + "word " * 130 +
+    note = ("```python\nfrom airgap_docs import approval_note\napproval_note('n.docx', 's', '" + "word " * 130 +
             "', [{'Status':'Critical'}], ['r'], ['SOP-Q-007.txt, p.1'])\n```")
     reg = FakeRegistry(['{"steps": [{"tool": "x", "what": "Write"}]}', note,
                         '```tool\n{"tool": "search_local_kb", "args": {"queries": ["safety valve test"]}}\n```', note, "FINAL: ok",
@@ -350,7 +350,7 @@ def test_every_broken_limit_reaches_the_note(tmp_path, monkeypatch):
 
 
 def test_calculation_must_reproduce_the_guides_check_case(tmp_path):
-    from mrpl_docs import calc_sheet
+    from airgap_docs import calc_sheet
     from backend.agent import limits
     from scripts import seed_demo_data as seed
     name = "GDL-PRC-021_Liquid_Line_Hydraulics.pdf"
@@ -398,7 +398,7 @@ def test_flow_outline_follows_the_sheet():
 
 
 def test_guide_flags_and_citations(tmp_path):
-    from mrpl_docs import calc_sheet
+    from airgap_docs import calc_sheet
     from backend.agent import limits
     from scripts import seed_demo_data as seed
     name = "GDL-PRC-021_Liquid_Line_Hydraulics.pdf"
@@ -416,7 +416,7 @@ def test_guide_flags_and_citations(tmp_path):
 
 def test_brief_states_findings_and_decisions(tmp_path, monkeypatch):
     from datetime import date
-    from mrpl_docs import board_brief
+    from airgap_docs import board_brief
     from backend.agent import limits
     name, sop, report = _demo_text()
     clauses = limits.split_clauses(sop, name, 1)
@@ -472,7 +472,7 @@ def test_paths_cannot_escape():
 # -- documents --------------------------------------------------------------
 
 def test_calc_sheet_matches_hand_calculation(tmp_path):
-    from mrpl_docs import calc_sheet
+    from airgap_docs import calc_sheet
     out = tmp_path / "c.xlsx"
     df = calc_sheet(str(out), "t", {"rho": (860, "", ""), "mu": (0.01, "", ""), "D": (0.3032, "", ""), "eps": (4.6e-5, "", ""), "L": (1000, "", "")}, [
         ("Q", "Flow", [100, 500]), ("v", "Velocity", "(Q/3600)/(PI()*D^2/4)"), ("Re", "Reynolds", "rho*v*D/mu"),

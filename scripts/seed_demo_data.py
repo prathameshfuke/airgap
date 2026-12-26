@@ -1,6 +1,6 @@
 """Create synthetic demo assets in demo_data/ and index the SOPs. Run: python -m scripts.seed_demo_data [--no-index]
 
-Everything here is invented for demonstration. It is not MRPL data.
+Everything here is invented for demonstration, the company included.
 """
 from __future__ import annotations
 

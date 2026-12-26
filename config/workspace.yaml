@@ -1,5 +1,5 @@
 # Who this copy works for. For another field, change these, add your own documents to the knowledge base,
 # and adjust the task keywords in models.yaml. Then restart.
 role: the engineering assistant of a refinery   # the assistant is told "You are ..."
-organisation: MANGALORE REFINERY AND PETROCHEMICALS LIMITED   # printed at the top of notes and briefs
-short_name: MRPL   # starts the reference number of a note
+organisation: TARNWICK REFINERY LIMITED   # printed at the top of notes and briefs
+short_name: TRL   # starts the reference number of a note
