@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airgap: private AI for engineering paperwork</title>
+<meta name="description" content="Airgap runs on a server you own. It reads scanned reports and drawings, checks readings against your procedures, and hands back Word, Excel and PowerPoint files.">
+<meta name="theme-color" content="#fbfaf6">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Airgap: private AI for engineering paperwork">
+<meta property="og:description" content="Reads scanned reports and drawings, checks readings against your procedures, and hands back finished files. On a server you own.">
+<meta property="og:url" content="https://airgap-two.vercel.app/">
+<meta property="og:image" content="https://airgap-two.vercel.app/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://airgap-two.vercel.app/">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav wrap">
+  <a class="brand" href="#main" aria-label="Airgap, top of page"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 4H40L50.5 32H13.5ZM10.9 39H24.4L16.5 60H3ZM53.1 39H39.6L47.5 60H61Z"/></svg>Airgap</a>
+  <nav aria-label="Sections"><a href="#files">Finished files</a><a href="#check">Limit check</a><a href="#sealed">Isolation</a><a href="#setup">Set it up</a></nav>
+  <a class="btn small" href="https://github.com/prathameshfuke/airgap">Get the code</a>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <h1>Private AI for engineering paperwork</h1>
+      <div>
+        <p>Airgap runs on a server you own. It reads scanned reports and drawings, checks readings against your procedures, and hands back Word, Excel and PowerPoint files.</p>
+        <p class="actions"><a class="btn" href="https://github.com/prathameshfuke/airgap">Get the code</a><a class="btn ghost" href="#film" data-play>Watch the film</a></p>
+      </div>
+    </div>
+    <div class="gap">
+      <div class="inside">
+        <p>Your server</p>
+        <picture><source media="(max-width: 40rem)" srcset="img/app-phone.webp" width="860" height="1861"><img src="img/app.webp" width="2000" height="1250" fetchpriority="high" alt="A finished run in Airgap. It lists what must be fixed before a pressure vessel restarts, with the Word approval note open beside it."></picture>
+      </div>
+      <svg class="tries" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><g><path d="M0 60H46"/><path d="M0 150H46"/><path d="M0 240H46"/></g></svg>
+      <div class="stops" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="outside"><p>The internet</p></div>
+    </div>
+  </section>
+
+  <section class="film wrap" id="film">
+    <h2>Airgap in 56 seconds</h2>
+    <video controls playsinline preload="none" poster="img/poster.webp" width="1600" height="900" src="film.mp4" aria-label="Film: what Airgap is, then a real run from a scanned report to an approval note"></video>
+  </section>
+
+  <section class="files wrap" id="files">
+    <div class="head">
+      <h2>From a scanned report to an approval note</h2>
+      <p>This run took 157 seconds. Airgap read the scan, handwriting included, found the limits in the maintenance procedure, made 27 comparisons and flagged 8.</p>
+    </div>
+    <div class="pair">
+      <div class="sheet"><img src="img/report.webp" width="1200" height="1146" loading="lazy" alt="Scanned inspection report. The row for CML-07 shows the wall at 10.4 mm against a 10.8 mm minimum."><svg viewBox="0 0 1200 1146" aria-hidden="true"><path pathLength="1" d="M42 806L1141 784L1143 834L43 857Z"/></svg></div>
+      <div class="sheet"><img src="img/note.webp" width="1300" height="1428" loading="lazy" alt="The draft approval note. A table gives each finding with its limit, status and clause, followed by numbered recommendations."></div>
+    </div>
+    <div class="works">
+      <article>
+        <h3>Reads a plant drawing into a parts list</h3>
+        <p>24 tags from one drawing, each read twice: once by text recognition, once by a vision model.</p>
+        <div class="crop"><img src="img/drawing.webp" width="1700" height="1052" loading="lazy" alt="A plant drawing with a tank, two pumps, a heater and a vessel."></div>
+      </article>
+      <article>
+        <h3>Builds a spreadsheet with live formulas</h3>
+        <p>Pressure drop at five flow rates. Change an input and Excel recalculates every row.</p>
+        <div class="crop"><img src="img/sheet.webp" width="1400" height="987" loading="lazy" alt="A pressure drop spreadsheet, inputs at the top and calculated rows shaded blue below."></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="check" id="check">
+    <div class="wrap">
+      <div class="head">
+        <h2>Code does the comparing, not the AI</h2>
+        <p>Language models read well and calculate badly. So the model finds the reading and the limit, and code checks both are printed in the source, then compares them.</p>
+      </div>
+      <div class="bench" data-state="critical">
+        <div class="dial">
+          <label for="mm">Wall thickness at CML-07</label>
+          <output for="mm" id="sum">10.4 &lt; 10.8</output>
+          <div class="track"><input id="mm" type="range" min="9.8" max="13" step="0.1" value="10.4" aria-describedby="verdict"><span class="tick">Minimum 10.8 mm</span></div>
+        </div>
+        <div class="verdict" id="verdict" aria-live="polite">
+          <strong>Critical</strong>
+          <p>Repair the vessel, or approve a Level 2 fitness-for-service assessment, before it returns to service.</p>
+          <small>SOP-MNT-014, clause 3.1</small>
+        </div>
+      </div>
+      <p class="hint">Drag the thickness to see the same rules give a different answer.</p>
+    </div>
+  </section>
+
+  <section class="sealed" id="sealed">
+    <div class="wrap">
+      <div class="head">
+        <h2>Agent code has no way out</h2>
+        <p>Scripts the AI writes run in a sandbox with no network. Press Verify air-gap in the app and it tries to get out. These are its real results.</p>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Results of the air-gap test"><table>
+        <thead><tr><th scope="col">From</th><th scope="col">Tried to reach</th><th scope="col">Result</th><th scope="col">What the system answered</th></tr></thead>
+        <tbody>
+          <tr><td>Sandbox</td><td>TCP 1.1.1.1:443</td><td><b>Blocked</b></td><td>Network access is disabled in this sandbox</td></tr>
+          <tr><td>Sandbox</td><td>HTTPS example.com</td><td><b>Blocked</b></td><td>Network access is disabled in this sandbox</td></tr>
+          <tr><td>Sandbox</td><td>UDP 8.8.8.8:53</td><td><b>Blocked</b></td><td>Operation not permitted</td></tr>
+          <tr><td>Airgap server</td><td>TCP 1.1.1.1:443</td><td><b>Blocked</b></td><td>Blocked by workbench egress guard</td></tr>
+        </tbody>
+      </table></div>
+      <div class="facts">
+        <div><h3>Warns you when prompts leave</h3><p>The top bar is green only when the model is on your network, no outside connection was seen and this test passed.</p></div>
+        <div><h3>Signs every step in a log</h3><p>Each entry is signed together with the one before it, so an edited entry breaks the chain.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="setup wrap" id="setup">
+    <div class="head">
+      <h2>One script sets up the server</h2>
+      <p>Use a Linux machine with a GPU. It needs the internet once, to download the models and tools.</p>
+    </div>
+    <div class="cols">
+      <div class="term">
+        <button class="copy" type="button">Copy commands</button>
+        <pre tabindex="0"><code>git clone https://github.com/prathameshfuke/airgap
+cd airgap
+bash scripts/one_box.sh</code></pre>
+        <p>Then open http://127.0.0.1:8000 on that machine.</p>
+      </div>
+      <dl>
+        <div><dt>AI models</dt><dd>Qwen 2.5</dd></div>
+        <div><dt>Runs the models</dt><dd>Ollama</dd></div>
+        <div><dt>Server</dt><dd>FastAPI, Python</dd></div>
+        <div><dt>App</dt><dd>React</dd></div>
+        <div><dt>Document search</dt><dd>SQLite</dd></div>
+        <div><dt>Reads scans</dt><dd>RapidOCR</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="questions wrap">
+    <h2>Questions</h2>
+    <div>
+      <details><summary>Can I use Airgap outside a refinery?</summary><p>Yes, with some setup. Add your own documents, then set the role and organisation in one settings file. Reading, search, limit checks and the log work the same in a hospital, law firm or bank. Only the refinery setup has been tested from start to finish.</p></details>
+      <details><summary>Can I try it on this website?</summary><p>No. The models need a GPU, and the point is that they run on your own server. The film and pictures here come from real runs.</p></details>
+      <details><summary>Can it get something wrong?</summary><p>Yes. A limit the model does not find is not checked, so every run shows exactly which comparisons it made. If a run fails its checks, it is marked Not completed. Notes are drafts for a qualified person to review and sign.</p></details>
+      <details><summary>Does it work without a GPU?</summary><p>Yes, with smaller models. They are slower and make more mistakes.</p></details>
+      <details><summary>Does it have user accounts?</summary><p>No. Keep it on the machine itself or behind your own sign-in.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Run Airgap on your own server</h2>
+    <a class="btn light" href="https://github.com/prathameshfuke/airgap">Get the code</a>
+    <p><span>The refinery, procedures, report and drawing shown here are invented for the demo.</span><a href="https://github.com/prathameshfuke/airgap#known-limits">Known limits</a><a href="fonts/LICENSE.txt">Font licence</a></p>
+  </div>
+</footer>
+</body>
+</html>

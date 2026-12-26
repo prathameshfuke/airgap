@@ -11,3 +11,6 @@ video/shots/
 video/stills/
 video/contact.jpg
 video/music.wav
+# Smaller copy of the film for the website. Make it before deploying site/:
+# ffmpeg -i video/airgap.mp4 -vf scale=1600:-2 -c:v libx264 -preset slow -crf 20 -maxrate 1300k -bufsize 2600k -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart site/film.mp4
+site/film.mp4
