@@ -487,10 +487,12 @@ class Agent:
             max_tokens=700, temperature=0, json_mode=True)
         try:
             found = json.loads(reply)["problems"]
-            # A complaint counts only if both quotes are really there. That filters out imagined problems.
+            rows = [r for n in work if n.endswith(".xlsx") for r in artifacts.calculated_rows(self.ctx.workdir / n)]
+            # A complaint counts only if both quotes are really there and code has not already proved the result it doubts.
             return [f"Reviewer: {p['wrong']!r} contradicts the source {p['source']!r}. {p['fix']}"[:500] for p in found
                     if len(_flat(p["wrong"])) > 2 and _flat(p["wrong"]) in _flat(text) and len(_flat(p["source"])) > 5
-                    and _flat(p["source"]) in _flat(self._observed) and _flat(p["wrong"]) != _flat(p["fix"])][:6]
+                    and _flat(p["source"]) in _flat(self._observed) and _flat(p["wrong"]) != _flat(p["fix"])
+                    and not limits.reproduced(p["source"], list(self.ctx.clauses.values()), rows)][:6]
         except (ValueError, KeyError, TypeError):
             return []
 

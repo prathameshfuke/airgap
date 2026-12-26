@@ -353,6 +353,10 @@ def test_calculation_must_reproduce_the_guides_check_case(tmp_path):
     assert misses(4.6e-5)  # 500 m3/h is not in the table
     assert misses(4.6e-5, check={"Q": 500}) == []
     assert "f should be 0.0214 and is 0.02558" in misses(4.6e-4, check={"Q": 500})  # roughness ten times too high
+    # The reviewing model once compared the 100 m3/h row in kPa with the guide's 500 m3/h answer in bar, and blocked a right sheet.
+    assert limits.reproduced("1.12 bar", [clause], [[1.9236, 50159, 0.02135, 112.06]])
+    assert not limits.reproduced("1.12 bar", [clause], [[1.9236, 50159, 0.02558, 134.2]])
+    assert not limits.reproduced("0.046 mm", [clause], [[1.9236, 50159, 0.02135, 112.06]])  # not from the worked example
     head, _, *rows = artifacts.result_table(tmp_path / "c.xlsx").splitlines()
     assert head == "| Flow | v | Re | f | Pa |" and [r.split(" | ")[0] for r in rows] == ["| 100", "| 300"]
 
@@ -378,7 +382,7 @@ def test_flow_outline_follows_the_sheet():
     text = ocr.flow_outline(tags, {"TO FLARE HEADER": (91, 23), "TO CRUDE HEATER": (92, 84), "CRUDE STORAGE": (10, 52)})
     assert ("storage tank TK-101, then hand valve HV-101, then hand valves HV-102 and HV-103 in parallel, then pumps P-101A and P-101B in parallel, then "
             "non-return valves NRV-102 and NRV-103 in parallel, then flow control valve FCV-101, then heat exchanger E-101, then vessel V-101.") in text
-    assert "pressure control valve PCV-101 to flare header; pressure safety valve PSV-101, no destination printed; level control valve LCV-101 to crude heater" in text
+    assert "pressure control valve PCV-101 to flare header; pressure safety valve PSV-101, no destination found; level control valve LCV-101 to crude heater" in text
     assert "FIC-101 controls flow with FCV-101, measured by FT-101" in text
 
 
@@ -500,11 +504,11 @@ def test_kb_keyword_search_without_embeddings(tmp_path, monkeypatch):
     assert hit["section"].startswith("2 Corrosion") and "SOP-T-001.txt, p.1" in hit["citation"]
 
 
-def test_ocr_keeps_word_spaces():
+@pytest.mark.parametrize("text", ["Localised pitting on bottom shell near CML-07, depth 3.4 mm.", "TO FLARE HEADER", "TANK B FEED"])
+def test_ocr_keeps_word_spaces(text):
     import matplotlib
     from PIL import Image, ImageDraw, ImageFont
     font = ImageFont.truetype(str(Path(matplotlib.get_data_path()) / "fonts/ttf/DejaVuSans.ttf"), 26)
     img = Image.new("RGB", (1300, 120), "white")
-    text = "Localised pitting on bottom shell near CML-07, depth 3.4 mm."
     ImageDraw.Draw(img).text((40, 40), text, font=font, fill="black")
     assert ocr.to_rows(ocr.ocr(img)) == [text]

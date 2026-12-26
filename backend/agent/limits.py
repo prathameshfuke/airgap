@@ -485,3 +485,10 @@ def check_case_misses(clause: Clause, rows: list[list[float]]) -> list[str]:
         if best is None or len(misses) < len(best):
             best = misses
     return ["no calculated row was found"] if best is None else best
+
+
+def reproduced(quote: str, clauses: list[Clause], rows: list[list[float]]) -> bool:
+    """True if the quote is from a worked example that these rows already reproduce, so code has settled it.
+    ponytail: a sheet that labels right values with the wrong pressure unit passes too. Read the header's unit if that matters."""
+    flat = lambda t: re.sub(r"\s", "", t).lower()  # noqa: E731
+    return any(flat(quote) in flat(c.text) and check_case_misses(c, []) and not check_case_misses(c, rows) for c in clauses)

@@ -104,7 +104,8 @@ def _respace(gray: np.ndarray, ln: Line) -> Line:
     xs = np.flatnonzero(ink)
     if len(xs) < 2:
         return ln
-    cuts = np.flatnonzero(np.diff(xs) > 0.24 * ln.h)
+    # Capitals stand further apart: up to 0.28 of the height inside a word, against 0.35 and more between words.
+    cuts = np.flatnonzero(np.diff(xs) > (0.24 if re.search("[a-z]", ln.text) else 0.32) * ln.h)
     if len(cuts) <= ln.text.count(" "):
         return ln
     starts, ends = [xs[0], *xs[cuts + 1]], [*xs[cuts], xs[-1]]
@@ -284,7 +285,7 @@ def flow_outline(tags: dict[str, dict], labels: dict[str, tuple[int, int]]) -> s
         if gap <= 5 and t not in to and name not in to.values():
             to[t] = name
     if out:
-        text += f"\nLeaving {end}: " + "; ".join(f"{names([t])} {to[t].lower()}" if t in to else f"{names([t])}, no destination printed" for t in out) + "."
+        text += f"\nLeaving {end}: " + "; ".join(f"{names([t])} {to[t].lower()}" if t in to else f"{names([t])}, no destination found" for t in out) + "."
     loops = []
     for t in tags:  # ISA-5.1: FT-101 measures, FIC-101 controls, FCV-101 acts
         if m := re.fullmatch(r"([FLPT])IC-(\w+)", t):
