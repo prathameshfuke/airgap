@@ -358,6 +358,8 @@ def board_brief(path, title, slides, subtitle=""):
         # The model's slides explain. A slide that only repeats the findings is replaced by the exact table.
         kept = [{k: v for k, v in s.items() if k != "table"} for s in slides]
         for s in kept:  # a rating or an action in the model's own words would contradict the clauses quoted beside it
+            if re.search(r"risk|consequence", s["title"], re.I) and re.search(r"decision|recommend|action", s["title"], re.I):
+                s["title"] = "Risk"  # "Risk and recommendations": the actions get their own slides below, the risk must stay
             wrong = [b for b in s.get("bullets") or [] if re.search(r"\b(high|medium|low)[- ]risk\b|\brequire[sd]?\b|\bshall\b|\bmust\b", b, re.I)]
             if wrong and re.search(r"risk|consequence", s["title"], re.I):
                 raise ValueError(f"Slide {s['title']!r} gives risk ratings or required actions: {wrong}. Actions are added automatically and the "

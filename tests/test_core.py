@@ -432,6 +432,9 @@ def test_brief_states_findings_and_decisions(tmp_path, monkeypatch):
     assert "Slide 2: 8 readings are outside their limits" in text and "Slide 3: Risk" in text and "CML-07: bad" not in text
     with pytest.raises(ValueError, match="risk ratings"):
         board_brief("c.pptx", "PV-104", [{"title": "Risk", "bullets": ["CML-07: High risk, weld repair required"]}])
+    board_brief("d.pptx", "PV-104", [{"title": "Risk and Recommendations", "bullets": ["Risk of vessel failure due to thinning"]}])
+    kept = artifacts.plain_text(tmp_path / "d.pptx")
+    assert "Slide 3: Risk\n" in kept and "Risk of vessel failure" in kept  # it used to be dropped, and the model was then asked for it again
     decisions = text.split("Decisions needed before restart")[1].split("Work to approve")[0]
     assert decisions.count("•") == 3 and "PSV-104: The vessel shall not be restarted until the valve is tested and tagged" in decisions
 
