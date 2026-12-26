@@ -33,6 +33,7 @@ class FakeRegistry(Registry):
 
     def chat(self, model, messages, **kw):
         self.last_messages = messages
+        self.heat = [*getattr(self, "heat", []), kw.get("temperature", 0.1)]
         yield self.replies.pop(0)
 
     def embed(self, texts):
@@ -192,6 +193,16 @@ def test_agent_self_corrects_until_deliverable_exists():
     skip = {"step", "delta", "ping", "progress"}
     assert logger.finished_runs(1)[0] == [e for e in events if e["type"] not in skip]
     assert logger.verify()["intact"]
+
+
+def test_agent_that_repeats_itself_is_asked_differently():
+    broken = "```python\nf(a=[1, a=[2])\n```"
+    reg = FakeRegistry(['{"steps": ["export"]}', broken, broken, broken, "```python\nopen('r.csv','w').write('a,b\\n1,2\\n')\n```", "FINAL: Saved r.csv"])
+    events = list(loop.Agent("Calculate 1+1 in python and export a csv", [], reg=reg).run())
+    assert events[-1]["status"] == "completed"
+    asked = reg.heat[1:]  # the first call is the plan
+    assert asked[0] == asked[1] == 0.1 and asked[1] < asked[2] < asked[3]
+    assert "from the start, shorter" in " ".join(e.get("text", "") for e in events if e["type"] == "observation")
 
 
 def test_agent_rejects_invented_references():

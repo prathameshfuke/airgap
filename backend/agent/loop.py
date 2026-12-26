@@ -358,7 +358,9 @@ class Agent:
         last_call = None
         for step in range(len(self.ctx.files) + 1, MAX_STEPS + 1):
             yield {"type": "step", "step": step}
-            reply = yield from self._generate(model, messages, max_tokens=4000)
+            # A model that is stuck writes the same thing again unless it is asked with more freedom.
+            stuck = max(repeats, failures - 1, 0)
+            reply = yield from self._generate(model, messages, max_tokens=4000, temperature=min(0.1 + 0.3 * stuck, 0.8))
             action = parse_action(reply)
             messages.append({"role": "assistant", "content": reply or "(empty reply)"})
 
@@ -402,8 +404,11 @@ class Agent:
             if call == last_call:
                 repeats += 1
                 out_of_order = True
+                messages[-1]["content"] = "(the same call again)"  # another copy in view makes a third more likely
                 refusal = ("You already made this exact call and the result is above. Do something different: "
                            "take another approach, or go to the next step.")
+                if failures:
+                    refusal += " If it was a script that failed, do not patch it. Write a new one from the start, shorter, one statement at a time."
             elif action.tool == "run_python_sandbox" and self._needs_kb and not self.ctx.kb_searched:
                 out_of_order = True
                 refusal = ("Not run. Call search_local_kb first: this work must use the limits, methods and data in the in-house documents. "
