@@ -1,4 +1,4 @@
-"""An original, quiet soundtrack at 96 bpm, so every cut in film.html lands on a beat, with a voice over it. Usage: python video/music.py out.wav 47.5
+"""An original, quiet soundtrack at 96 bpm, so every cut in film.html lands on a beat, with a voice over it. Usage: python video/music.py out.wav 56.25
 
 The lines in voice/ are spoken by an AI voice (Sarvam, sophia_en_conversational)."""
 import sys
@@ -47,7 +47,7 @@ def hat() -> np.ndarray:
 
 
 chords = [(50, 57, 62, 66, 69), (47, 54, 59, 62, 66), (43, 50, 59, 62, 66), (45, 52, 57, 61, 64)]  # D, Bm, Gmaj7, A
-bars = round(seconds / (4 * BEAT))
+bars = int(np.ceil(seconds / (4 * BEAT)))
 for bar in range(bars):
     at, chord, last = bar * 4 * BEAT, chords[bar % 4] if bar < bars - 2 else chords[0], bar >= bars - 2
     for j, note in enumerate(chord):
@@ -70,7 +70,7 @@ wet *= (np.minimum(1, t / 0.4) * np.minimum(1, (seconds - t) / 2.5))[:, None]
 wet = np.tanh(wet / np.abs(wet).max() * 1.1) * 0.7
 # One spoken line for each scene, at the second it starts. The music dips under it.
 voice, under, free = np.zeros(n), np.zeros(n), 0.0
-for line, at in enumerate((0.05, 4.4, 9.1, 14.05, 20.4, 25.5, 30.6, 35.35, 43.4), 1):
+for line, at in enumerate((0.05, 5.15, 9.4, 14.1, 19.05, 25.4, 30.5, 35.6, 40.1, 44.1, 52.15)):
     with wave.open(str(Path(__file__).parent / "voice" / f"{line}.wav")) as f:
         assert (f.getframerate(), f.getnchannels()) == (RATE, 1)
         x = np.frombuffer(f.readframes(f.getnframes()), "<i2") / 32768

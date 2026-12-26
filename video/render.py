@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "video"
 FPS, WORKERS = 30, 3  # every frame depends only on its time, so browsers can share the work. Each needs about 0.5 GB
-STILLS = (1.2, 3.4, 5, 7.9, 10, 13.2, 15.6, 17, 19.5, 22, 24.6, 26, 28, 31.5, 34.5, 36.4, 38, 39.2, 41.5, 43.4, 44, 46)
+STILLS = (0, 1.2, 2.3, 3.5, 4.6, 6.2, 8.4, 10, 12.9, 15, 18.2, 20.6, 22, 24.5, 27, 29.6, 31, 33, 34.6, 36.5, 39.5, 42.8, 45.1, 46.7, 48, 52.1, 55)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -66,7 +66,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as folder:
         if "--stills" in sys.argv:
             draw(folder, [(f"{i:04d}", t) for i, t in enumerate(STILLS)], 80)
-            run("-i", f"{folder}/%04d.jpg", "-vf", "scale=640:-1,tile=3x7:padding=8", "-frames:v", 1, WORK / "contact.jpg")
+            run("-i", f"{folder}/%04d.jpg", "-vf", "scale=640:-1,tile=3x9:padding=8", "-frames:v", 1, WORK / "contact.jpg")
             return
         with film() as page:
             seconds = page.evaluate("window.DURATION")

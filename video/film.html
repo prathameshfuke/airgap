@@ -13,15 +13,27 @@ h1 { position: absolute; left: 120px; top: 0; width: 660px; font: 400 84px/1.04 
 h1 span { display: inline-block; white-space: pre; }
 .frame { position: absolute; overflow: hidden; border-radius: 24px; background: var(--light); box-shadow: var(--shadow); }
 .frame img, .free img { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; }
+#home, #net { position: absolute; top: 350px; height: 620px; font-size: 34px; }
+#home { left: 120px; width: 1330px; border-radius: 24px 0 0 24px; background: var(--ink); color: var(--paper); box-shadow: var(--shadow); }
+#net { left: 1450px; width: 270px; border-radius: 0 24px 24px 0; background: oklch(90% 0.012 230); color: var(--ink-2); display: grid; place-content: center; text-align: center; }
+#home p { position: absolute; top: 44px; } .card { position: absolute; overflow: hidden; border-radius: 12px; background: var(--light); box-shadow: 0 16px 40px -12px #000a; } .card img { display: block; width: 100%; }
 .free { position: absolute; } .pair { inset: 0; }
 #mark { position: absolute; border: 5px solid var(--alarm); border-radius: 14px; }
 #cursor { position: absolute; left: 0; top: 0; width: 40px; }
 #count { position: absolute; right: 120px; top: 92px; display: flex; align-items: center; gap: 28px; font-size: 36px; line-height: 1.2; color: var(--ink-2); }
 #count b { font: 400 168px/1 "Funnel Display"; letter-spacing: -0.04em; color: var(--alarm); }
 #s9 p { position: absolute; }
+#stack { left: 120px; top: 290px; width: 1680px; height: 660px; display: grid; grid-template-columns: 1fr 1fr; padding: 30px 72px; column-gap: 96px; }
+#stack p { align-self: center; font: 400 76px/1.15 "Funnel Display"; letter-spacing: -0.03em; } #stack span { display: block; font: 400 34px/1.3 "Funnel Sans"; letter-spacing: 0; color: var(--ink-2); }
 .swap { position: absolute; overflow: hidden; } .swap b { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 400; }
 #ring { position: absolute; width: 90px; height: 90px; margin: -45px; border-radius: 50%; border: 4px solid var(--accent); }
 </style></head><body>
+<section class="scene" id="s0"><h1 data-y="96" style="width:1500px;font-size:100px">Airgap is private AI that does your paperwork, on your own server.</h1>
+  <div id="net"><p>The internet</p></div>
+  <div id="home"><p style="left:56px">Your documents</p><p style="left:525px;top:410px;width:300px;text-align:center">Your server</p><p style="left:820px" id="files">Finished files</p>
+    <div class="card in" style="left:56px;top:120px;width:300px;height:380px"><img src="shots/report.png"></div><div class="card in" style="left:190px;top:350px;width:340px;height:211px"><img src="shots/pid.png"></div>
+    <div class="card made" style="left:820px;top:120px;width:260px;height:340px"><img src="shots/note.png"></div><div class="card made" style="left:920px;top:300px;width:330px;height:220px"><img src="shots/sheet.png"></div><div class="card made" style="left:1010px;top:170px;width:270px;height:166px"><img src="shots/curve.png"></div>
+    <svg id="core" viewBox="0 0 64 64" style="position:absolute;left:600px;top:235px;width:150px" fill="currentColor"><path d="M24 4H40L50.5 32H13.5Z"/><path d="M10.9 39H24.4L16.5 60H3Z"/><path d="M53.1 39H39.6L47.5 60H61Z"/></svg></div></section>
 <section class="scene" id="s1"><h1 data-y="400">10.4 mm of steel. Safe to restart?</h1>
   <div class="frame" style="left:880px;top:110px;width:920px;height:860px"><img id="report" src="shots/report.png"><div id="mark"></div></div></section>
 <section class="scene" id="s2"><div class="frame" id="app" style="left:160px;top:90px;width:1600px;height:900px"><img id="typing"></div>
@@ -34,6 +46,8 @@ h1 span { display: inline-block; white-space: pre; }
   <div class="free pair" id="g2"><div class="frame" id="curve" style="left:120px;top:270px;width:680px;height:409px"></div><div class="frame" id="sheet" style="left:840px;top:270px;width:960px;height:900px"></div></div>
   <div class="free pair" id="g3"><div class="frame" id="brief" style="left:120px;top:270px;width:1680px;height:900px"></div></div></section>
 <section class="scene dark" id="s7"><h1 data-y="120" style="width:1680px">Agent code has no way out.</h1><div class="frame" id="egress" style="left:120px;top:290px;width:1680px;height:620px"></div></section>
+<section class="scene" id="s10"><h1 data-y="120" style="width:1680px">Built on open tools.</h1><div class="frame" id="stack">
+  <p><span>AI models</span>Qwen 2.5</p><p><span>Runs the models</span>Ollama</p><p><span>Server</span>FastAPI, Python</p><p><span>App</span>React</p><p><span>Document search</span>SQLite</p><p><span>Reads scans</span>RapidOCR</p></div></section>
 <section class="scene" id="s9"><h1 data-y="190" style="width:1680px;font-size:150px">Private AI for</h1><div class="swap" id="field" style="left:120px;top:345px;width:1700px;height:210px;font:400 168px/1.15 'Funnel Display';letter-spacing:-.034em;color:var(--accent)"></div>
   <div class="frame" id="setup" style="left:120px;top:640px;width:1680px;height:290px;font-size:42px;line-height:1.3"><p style="left:56px;top:62px;color:var(--ink-2)">Its role</p><div class="swap" id="role" style="left:430px;top:62px;width:1220px;height:58px"></div>
   <i class="abs" style="position:absolute;left:56px;right:56px;top:144px;height:2px;background:oklch(90% 0.012 230)"></i><p style="left:56px;top:172px;color:var(--ink-2)">Your documents</p><div class="swap" id="papers" style="left:430px;top:172px;width:1220px;height:58px"></div></div></section>
@@ -41,8 +55,8 @@ h1 span { display: inline-block; white-space: pre; }
   <h1 style="position:static;width:auto;font-size:150px">Airgap</h1><p style="margin-top:28px;font-size:40px;color:var(--ink-2)">Built to run on your own server.</p><p id="link" style="margin-top:40px;font-size:30px;color:var(--accent)">github.com/prathameshfuke/airgap</p></div></section>
 <script>
 const $ = (id) => document.getElementById(id);
-const BAR = 2.5, CUTS = { s1: [0, 3.75], s2: [3.75, 8.75], s3: [8.75, 13.75], s4: [13.75, 20], s5: [20, 25], s6: [25, 30], s7: [30, 35], s9: [35, 42.5], s8: [42.5, 47.5] };
-window.DURATION = 47.5;
+const CUTS = { s0: [0, 5], s1: [5, 8.75], s2: [8.75, 13.75], s3: [13.75, 18.75], s4: [18.75, 25], s5: [25, 30], s6: [30, 35], s7: [35, 40], s10: [40, 43.75], s9: [43.75, 51.25], s8: [51.25, 56.25] };
+window.DURATION = 56.25;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const out = (x) => 1 - (1 - clamp(x)) ** 4;
 const io = (x) => (x = clamp(x), x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
@@ -90,12 +104,24 @@ const rise = (el, k, by = 60) => { el.style.opacity = clamp(k * 1.4); el.style.t
 window.render = (now) => {
   for (const [id, [a, b]] of Object.entries(CUTS)) {
     const s = $(id), t = now - a, end = b === DURATION ? 9e9 : b;
-    s.style.opacity = now < a - 0.01 ? 0 : Math.min(id === "s1" ? 1 : clamp(t / 0.3), clamp((end - now + 0.3) / 0.3));
+    s.style.opacity = now < a - 0.01 ? 0 : Math.min(id === "s0" ? 1 : clamp(t / 0.3), clamp((end - now + 0.3) / 0.3));
     s.style.visibility = s.style.opacity === "0" ? "hidden" : "visible";
-    s.querySelectorAll("h1[data-y] span").forEach((w, i) => rise(w, spring(t + (id === "s1" ? 0.25 : -0.1) - i * 0.055, SPRING.gentle), 44));
-    if (s.style.visibility === "visible") ({ s1, s2, s3, s4, s5, s6, s7, s8, s9 })[id](t);
+    s.querySelectorAll("h1[data-y] span").forEach((w, i) => rise(w, spring(t + (id === "s0" ? 0.3 : -0.1) - i * 0.055, SPRING.gentle), 44));
+    if (s.style.visibility === "visible") ({ s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10 })[id](t);
   }
 };
+function s0(t) {  // what Airgap is: documents in, finished files out, and a gap between your server and the internet
+  const gap = spring(t - 3.4, SPRING.bouncy);
+  $("net").style.transform = `translateX(${80 * gap}px)`;
+  $("home").style.borderRadius = `24px ${24 * clamp(gap)}px ${24 * clamp(gap)}px 24px`; $("net").style.borderRadius = `${24 * clamp(gap)}px 24px 24px ${24 * clamp(gap)}px`;
+  document.querySelectorAll(".in").forEach((c, i) => { const k = spring(t - 0.55 - i * 0.16, SPRING.gentle); c.style.opacity = clamp(k * 1.6); c.style.transform = `translateX(${(1 - k) * -160}px)`; });
+  document.querySelectorAll(".made").forEach((c, i) => {  // each one grows out of the mark
+    const k = spring(t - 1.9 - i * 0.2, SPRING.gentle), x = 675 - c.offsetLeft - c.offsetWidth / 2, y = 305 - c.offsetTop - c.offsetHeight / 2;
+    c.style.opacity = clamp(k * 1.6); c.style.transform = `translate(${x * (1 - k)}px, ${y * (1 - k)}px) scale(${mix(0.2, 1, k)})`;
+  });
+  $("files").style.opacity = clamp((t - 2.1) / 0.4);
+  $("core").style.transform = `scale(${1 + 0.14 * Math.exp(-Math.max(0, t - 1.75) * 5) * clamp((t - 1.6) / 0.15)})`; $("core").style.transformOrigin = "50% 50%";
+}
 function s1(t) {  // push in on the CML-07 row of the scan
   const k = io((t - 0.3) / 2.2), z = mix(0.62, 1.18, k), x = mix(827, 1100, k), y = mix(700, 1118, k);
   $("report").style.transform = `translate(${460 - x * z}px, ${430 - y * z}px) scale(${z})`;
@@ -131,6 +157,7 @@ function s6(t) {
   P.brief.img.style.transform = `translateY(${-mix(185, 420, io((t - 3.9) / 1.4))}px)`;
 }
 function s7(t) { rise($("egress"), spring(t, SPRING.soft), 80); reveal(P.egress, t, 0.6, 0.5); }
+function s10(t) { rise($("stack"), spring(t, SPRING.soft), 80); [...$("stack").children].forEach((p, i) => rise(p, spring(t - 0.3 - i * 0.2, SPRING.gentle), 50)); }
 function s9(t) {  // one setup rolls into the next
   rise($("setup"), spring(t - 0.2, SPRING.soft), 80);
   ["field", "role", "papers"].forEach((id, k) => [...$(id).children].forEach((b, i) => {

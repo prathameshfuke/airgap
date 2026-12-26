@@ -4,9 +4,9 @@ Airgap reads scanned reports and drawings, checks them against your own procedur
 
 It comes set up for engineering work in a refinery. The same private AI [can be set up for other work](#use-it-for-other-work).
 
-[![Forty-seven seconds of Airgap: it reads a scanned report, compares every reading with its limit, and writes the approval note](docs/film.webp)](video/airgap.mp4)
+[![Fifty-six seconds of Airgap: what it is, then a real run. It reads a scanned report, compares every reading with its limit, and writes the approval note](docs/film.webp)](video/airgap.mp4)
 
-**[Watch the film with sound](video/airgap.mp4)** (47 seconds)
+**[Watch the film with sound](video/airgap.mp4)** (56 seconds)
 
 ## What it does
 
